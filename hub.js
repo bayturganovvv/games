@@ -631,7 +631,8 @@ function showOnly(name) {
   if (name) $(name).classList.add('show');
 }
 function refreshInstallBanner() {
-  $('installBanner').hidden = isStandalone();
+  const storeInst = window.DemoGate && window.DemoGate.isGameInstalled('store');
+  $('installBanner').hidden = isStandalone() || storeInst;
 }
 
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; refreshInstallBanner(); });
@@ -659,9 +660,15 @@ async function runInstall() {
   deferredPrompt = null;
 }
 function triggerInstallFlow(item) {
+  if (item && item.id) {
+    if (window.InstallUI) {
+      window.InstallUI.start({ appId: item.id, title: item.title, iconHtml: item.icon, onInstalled: renderStore });
+      return;
+    }
+  }
   if (isStandalone()) return;
   if (window.InstallUI) {
-    window.InstallUI.start(item ? { title: item.title, iconHtml: item.icon } : { title: 'Games' });
+    window.InstallUI.start({ appId: 'store', title: 'Games', onInstalled: renderStore });
     return;
   }
   if (deferredPrompt) runInstall();
@@ -713,9 +720,10 @@ if (window.DemoGate) {
   Promise.all(['slice', 'pulse'].map((id) => window.DemoGate.syncDemoUsed(id))).then((res) => {
     if (res.some(Boolean)) renderStore();
   });
+  window.DemoGate.syncRelatedApps().then(renderStore);
 }
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }
 })();

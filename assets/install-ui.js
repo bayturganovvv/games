@@ -1,4 +1,8 @@
-/* Unified Play Market Install Experience (Circular Ring Progress + Native PWA Prompt + Smart Browser Fallback) */
+/* Unified Play Market Install Flow
+   - Asks confirmation ("Tasdiqlaysizmi? Ha, yuklab olish") before installing.
+   - Installing a game from Games Store navigates to that game's own PWA scope (/games/<id>/index.html?autoinstall=1)
+     so THAT specific game gets added to the Home Screen as its own standalone icon!
+   - Installing Games Store itself runs native prompt or clear visual menu guidance. */
 (() => {
   'use strict';
 
@@ -36,17 +40,15 @@
           <button type="button" id="piClose" class="w-9 h-9 rounded-xl bg-white/10 text-slate-200 font-black grid place-items-center shrink-0" aria-label="Close">✕</button>
         </div>
 
-        <div id="piBarWrap" class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+        <div id="piBarWrap" class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden" hidden>
           <div id="piBar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#38BDF8] via-[#8CFF3B] to-[#FDE047] transition-[width] duration-75"></div>
         </div>
 
         <div id="piBody" class="text-left space-y-2.5"></div>
-
         <div id="piActions" class="flex flex-col gap-2"></div>
       </div>
     `;
     document.body.appendChild(dlg);
-
     dlg.querySelector('#piClose').addEventListener('click', () => dlg.close());
 
     if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -63,12 +65,9 @@
 
   function setProgress(pct, label) {
     const C = 175.93;
-    const ring = dlg.querySelector('#piRing');
-    const bar = dlg.querySelector('#piBar');
-    const st = dlg.querySelector('#piStatus');
-    ring.style.strokeDashoffset = String(C * (1 - pct / 100));
-    bar.style.width = pct + '%';
-    st.textContent = label;
+    dlg.querySelector('#piRing').style.strokeDashoffset = String(C * (1 - pct / 100));
+    dlg.querySelector('#piBar').style.width = pct + '%';
+    dlg.querySelector('#piStatus').textContent = label;
   }
 
   function defaultGiftIconHtml() {
@@ -78,49 +77,47 @@
   function copyLinkBtn(container) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'w-full min-h-[46px] rounded-2xl font-extrabold text-sm bg-white/10 border border-white/15 text-slate-100';
+    btn.className = 'w-full min-h-[44px] rounded-2xl font-extrabold text-sm bg-white/10 border border-white/15 text-slate-100';
     btn.textContent = T('install.copyLink');
     btn.onclick = async () => {
-      const url = location.origin + '/?source=pwa';
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(location.origin + '/');
+          await navigator.clipboard.writeText(location.href.split('?')[0]);
           btn.textContent = T('install.copiedLink');
           return;
         }
       } catch (e) {}
-      btn.textContent = location.origin;
+      btn.textContent = location.href.split('?')[0];
     };
     container.appendChild(btn);
   }
 
-  async function start(opts) {
-    if (window.DemoGate && window.DemoGate.isStandalone()) return;
-    const d = ensureDialog();
+  async function runDownloadAndPrompt(opts) {
+    const appId = (opts && opts.appId) || (window.DemoGate ? window.DemoGate.currentAppId : 'store');
     const title = (opts && opts.title) || 'Games';
-    const iconHtml = (opts && opts.iconHtml) || defaultGiftIconHtml();
+    const d = ensureDialog();
 
-    d.querySelector('#piTitle').textContent = title;
-    d.querySelector('#piIconBox').innerHTML = iconHtml;
     d.querySelector('#piBarWrap').hidden = false;
     d.querySelector('#piBody').innerHTML = '';
     d.querySelector('#piActions').innerHTML = '';
     d.querySelector('#piRing').style.stroke = '#38BDF8';
-    setProgress(5, T('install.preparing'));
+    setProgress(8, T('install.preparing'));
 
-    if (!d.open) d.showModal();
-
-    // Animate Play Market download ring (0 -> 100%)
-    const steps = [
-      [18, T('install.downloading') + ' 18%'],
-      [46, T('install.downloading') + ' 46%'],
-      [79, T('install.downloading') + ' 79%'],
+    // Animate progress while giving Service Worker & beforeinstallprompt up to ~1.2s to arrive
+    const marks = [
+      [25, T('install.downloading') + ' 25%'],
+      [55, T('install.downloading') + ' 55%'],
+      [85, T('install.downloading') + ' 85%'],
       [100, T('install.verifying')]
     ];
-    for (let i = 0; i < steps.length; i++) {
-      await new Promise((r) => setTimeout(r, 240));
+    for (let i = 0; i < marks.length; i++) {
+      await new Promise((r) => setTimeout(r, 260));
       if (!d.open) return;
-      setProgress(steps[i][0], steps[i][1]);
+      setProgress(marks[i][0], marks[i][1]);
+      if (window.DemoGate && window.DemoGate.getInstallPrompt() && i >= 1) {
+        setProgress(100, T('install.verifying'));
+        break;
+      }
     }
 
     const dp = window.DemoGate ? window.DemoGate.getInstallPrompt() : null;
@@ -131,15 +128,21 @@
         const choice = await dp.userChoice;
         window.DemoGate.clearInstallPrompt();
         if (choice && choice.outcome === 'accepted') {
+          window.DemoGate.markInstalled(appId);
           d.querySelector('#piRing').style.stroke = '#4ADE80';
           setProgress(100, T('inst.title'));
-          d.querySelector('#piBody').innerHTML = `<p class="text-sm text-emerald-200 text-center bg-emerald-500/12 border border-emerald-400/35 rounded-2xl p-3.5">${T('inst.textHub')}</p>`;
+          d.querySelector('#piBody').innerHTML = `<p class="text-sm text-emerald-200 text-center bg-emerald-500/12 border border-emerald-400/35 rounded-2xl p-3.5">${T('install.successHome', { name: title })}</p>`;
+          const acts = d.querySelector('#piActions');
+          acts.innerHTML = '';
           const ok = document.createElement('button');
           ok.type = 'button';
           ok.className = 'w-full min-h-[50px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#4ADE80] to-[#38BDF8]';
           ok.textContent = T('btn.ok');
-          ok.onclick = () => d.close();
-          d.querySelector('#piActions').appendChild(ok);
+          ok.onclick = () => {
+            d.close();
+            if (opts && typeof opts.onInstalled === 'function') opts.onInstalled();
+          };
+          acts.appendChild(ok);
           return;
         }
       } catch (e) {
@@ -147,7 +150,7 @@
       }
     }
 
-    // Fallback when native prompt isn't available (e.g., Telegram in-app browser, iOS Safari, or Chrome cooldown)
+    // Fallback guidance when browser suppresses native prompt (in-app browser, iOS, cooldown, or already installed)
     d.querySelector('#piBarWrap').hidden = true;
     const body = d.querySelector('#piBody');
     const acts = d.querySelector('#piActions');
@@ -173,27 +176,82 @@
       const u = location.href.replace(/^https?:\/\//, '');
       const a = document.createElement('a');
       a.href = 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;end';
-      a.className = 'w-full min-h-[52px] rounded-2xl font-black text-sm text-[#05060A] bg-gradient-to-r from-[#38BDF8] to-[#8CFF3B] flex items-center justify-center no-underline';
+      a.className = 'w-full min-h-[50px] rounded-2xl font-black text-sm text-[#05060A] bg-gradient-to-r from-[#38BDF8] to-[#8CFF3B] flex items-center justify-center no-underline';
       a.textContent = T('install.openChrome');
       acts.appendChild(a);
       copyLinkBtn(acts);
     } else {
       d.querySelector('#piStatus').textContent = T('install.readyStep');
       body.innerHTML = `
-        <ol class="text-xs text-slate-200 space-y-2 bg-white/5 border border-white/10 rounded-2xl p-3.5 list-decimal pl-7">
-          <li>${T('install.menuStep1')}</li>
-          <li>${T('install.menuStep2')}</li>
-        </ol>
+        <div class="rounded-2xl border border-sky-400/30 bg-sky-500/10 p-3.5 space-y-2 text-xs text-slate-200">
+          <p class="font-bold text-sky-200">${T('install.chromeHintTitle', { name: title })}</p>
+          <ol class="space-y-1.5 list-decimal pl-5">
+            <li>${T('install.menuStep1')}</li>
+            <li>${T('install.menuStep2')}</li>
+            <li>${T('install.menuStep3')}</li>
+          </ol>
+        </div>
       `;
       copyLinkBtn(acts);
     }
 
     const ok = document.createElement('button');
     ok.type = 'button';
-    ok.className = 'w-full min-h-[46px] rounded-2xl font-extrabold text-sm bg-white/10 text-slate-200';
+    ok.className = 'w-full min-h-[44px] rounded-2xl font-extrabold text-sm bg-white/10 text-slate-200';
     ok.textContent = T('btn.ios');
     ok.onclick = () => d.close();
     acts.appendChild(ok);
+  }
+
+  function start(opts) {
+    const appId = (opts && opts.appId) || (window.DemoGate ? window.DemoGate.currentAppId : 'store');
+    const title = (opts && opts.title) || 'Games';
+    const iconHtml = (opts && opts.iconHtml) || defaultGiftIconHtml();
+    const d = ensureDialog();
+
+    d.querySelector('#piTitle').textContent = title;
+    d.querySelector('#piIconBox').innerHTML = iconHtml;
+    d.querySelector('#piRing').style.stroke = '#38BDF8';
+    d.querySelector('#piRing').style.strokeDashoffset = '175.93';
+    d.querySelector('#piBarWrap').hidden = true;
+
+    if (opts && opts.skipConfirm) {
+      if (!d.open) d.showModal();
+      runDownloadAndPrompt(opts);
+      return;
+    }
+
+    // Ask confirmation first ("Tasdiqlaysizmi? Ha, yuklab olish")
+    d.querySelector('#piStatus').textContent = T('install.confirmStatus');
+    d.querySelector('#piBody').innerHTML = `
+      <p class="text-sm text-slate-200 text-center bg-white/5 border border-white/10 rounded-2xl p-3.5">${T('install.confirmQuestion', { name: title })}</p>
+    `;
+    const acts = d.querySelector('#piActions');
+    acts.innerHTML = '';
+
+    const yes = document.createElement('button');
+    yes.type = 'button';
+    yes.className = 'w-full min-h-[52px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#38BDF8] via-[#8CFF3B] to-[#FDE047] shadow-[0_0_24px_rgba(56,189,248,0.4)]';
+    yes.textContent = T('install.confirmYes');
+    yes.onclick = () => {
+      // If installing an individual game from the Store hub, go to that game's own PWA scope!
+      const curScope = window.DemoGate ? window.DemoGate.currentAppId : 'store';
+      if (appId !== 'store' && curScope === 'store') {
+        location.href = './games/' + appId + '/index.html?autoinstall=1';
+        return;
+      }
+      runDownloadAndPrompt(opts);
+    };
+
+    const no = document.createElement('button');
+    no.type = 'button';
+    no.className = 'w-full min-h-[44px] rounded-2xl font-bold text-sm bg-white/10 text-slate-300';
+    no.textContent = T('install.confirmNo');
+    no.onclick = () => d.close();
+
+    acts.appendChild(yes);
+    acts.appendChild(no);
+    if (!d.open) d.showModal();
   }
 
   window.InstallUI = { start };

@@ -15,7 +15,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* private mode */ } }
 };
 
-const isStandalone = () => window.DemoGate ? window.DemoGate.isStandalone() : (
+const isStandalone = () => window.DemoGate ? (window.DemoGate.isStandalone() || window.DemoGate.isGameInstalled(GAME_ID)) : (
   (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
   window.navigator.standalone === true
 );
@@ -1140,10 +1140,15 @@ async function runInstall() {
   }
   deferredPrompt = null;
 }
-function triggerInstallFlow() {
+function triggerInstallFlow(skipConfirm) {
   if (isStandalone()) return;
   if (window.InstallUI) {
-    window.InstallUI.start({ title: 'Neon Slice 50/50' });
+    window.InstallUI.start({
+      appId: GAME_ID,
+      title: 'Neon Slice 50/50',
+      skipConfirm: !!skipConfirm,
+      onInstalled: () => { refreshDemoGateUI(); }
+    });
     return;
   }
   if (deferredPrompt) runInstall();
@@ -1151,9 +1156,9 @@ function triggerInstallFlow() {
   else if (el.manualGuide && el.manualGuide.showModal) el.manualGuide.showModal();
   else toast(T('toast.installManual'));
 }
-onTap(el.btnInstall, triggerInstallFlow);
-onTap(el.btnMenuInstallBig, triggerInstallFlow);
-onTap(el.btnOverInstallBig, triggerInstallFlow);
+onTap(el.btnInstall, () => triggerInstallFlow(false));
+onTap(el.btnMenuInstallBig, () => triggerInstallFlow(false));
+onTap(el.btnOverInstallBig, () => triggerInstallFlow(false));
 
 /* ======================================================================
    Asosiy sikl
@@ -1183,9 +1188,10 @@ function boot() {
   requestAnimationFrame(frame);
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('../../sw.js').catch(() => {});
-    });
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  }
+  if (/[?&]autoinstall=1/.test(location.search) && !isStandalone()) {
+    setTimeout(() => triggerInstallFlow(true), 250);
   }
   if (/[?&]test=1/.test(location.search)) {
     window.__ns = {

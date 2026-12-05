@@ -1,36 +1,30 @@
 {
-  "id": "./",
-  "name": "Games — Neon Winter Market",
+  "id": "/?app=games-store",
+  "name": "Games",
   "short_name": "Games",
-  "description": "Qishki Yangi Yil neon o'yinlar, ilovalar va kitoblar do'koni.",
+  "description": "Qishki Yangi Yil neon o'yinlar va kitoblar do'koni.",
   "lang": "uz",
-  "start_url": "./?source=pwa",
-  "scope": "./",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#07070D",
   "theme_color": "#07070D",
-  "categories": [
-    "games"
+  "categories": ["games"],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://games-btr.netlify.app/games/slice/manifest.json"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://games-btr.netlify.app/games/pulse/manifest.json"
+    }
   ],
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

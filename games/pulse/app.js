@@ -12,7 +12,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* ignore */ } }
 };
 
-const isStandalone = () => window.DemoGate ? window.DemoGate.isStandalone() : (
+const isStandalone = () => window.DemoGate ? (window.DemoGate.isStandalone() || window.DemoGate.isGameInstalled(GAME_ID)) : (
   (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
   window.navigator.standalone === true
 );
@@ -595,10 +595,15 @@ async function runInstall() {
   try { await dp.prompt(); await dp.userChoice; } catch (e) { toast(T('toast.installFail')); }
   deferredPrompt = null;
 }
-function triggerInstallFlow() {
+function triggerInstallFlow(skipConfirm) {
   if (isStandalone()) return;
   if (window.InstallUI) {
-    window.InstallUI.start({ title: 'Neon Pulse' });
+    window.InstallUI.start({
+      appId: GAME_ID,
+      title: 'Neon Pulse',
+      skipConfirm: !!skipConfirm,
+      onInstalled: () => { refreshDemoGateUI(); }
+    });
     return;
   }
   if (deferredPrompt) runInstall();
@@ -606,9 +611,9 @@ function triggerInstallFlow() {
   else if (el.manualGuide && el.manualGuide.showModal) el.manualGuide.showModal();
   else toast(T('toast.installManual'));
 }
-onTap(el.btnInstall, triggerInstallFlow);
-onTap(el.btnMenuInstallBig, triggerInstallFlow);
-onTap(el.btnOverInstallBig, triggerInstallFlow);
+onTap(el.btnInstall, () => triggerInstallFlow(false));
+onTap(el.btnMenuInstallBig, () => triggerInstallFlow(false));
+onTap(el.btnOverInstallBig, () => triggerInstallFlow(false));
 
 function boot() {
   resize();
@@ -624,7 +629,10 @@ function boot() {
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('../../sw.js').catch(() => {}));
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  }
+  if (/[?&]autoinstall=1/.test(location.search) && !isStandalone()) {
+    setTimeout(() => triggerInstallFlow(true), 250);
   }
 }
 boot();

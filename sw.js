@@ -1,7 +1,7 @@
 /* Games Store — Service Worker (Oflayn PWA kesh) */
 importScripts('./games.js');
 
-const CACHE = 'games-v5';
+const CACHE = 'games-v6';
 const CORE = [
   './',
   './index.html',
