@@ -1,7 +1,7 @@
 /* Games Store — Service Worker (Oflayn PWA kesh) */
 importScripts('./games.js');
 
-const CACHE = 'games-v4';
+const CACHE = 'games-v5';
 const CORE = [
   './',
   './index.html',
@@ -18,7 +18,8 @@ const CORE = [
   './assets/bg3d.js',
   './assets/snow.js',
   './assets/presence.js',
-  './assets/demo-gate.js'
+  './assets/demo-gate.js',
+  './assets/install-ui.js'
 ];
 
 const EXTRA_FILES = [];

@@ -175,7 +175,7 @@ function renderGamesTab() {
           </div>
         </div>
         <div class="mt-3.5 flex items-center gap-2">
-          <button type="button" data-action-item="game:${feat.id}" class="flex-1 min-h-[44px] rounded-2xl font-black text-sm text-[#05060A] bg-gradient-to-r from-[#38BDF8] to-[#8CFF3B] shadow-[0_0_20px_rgba(56,189,248,0.4)]">${ctaText}</button>
+          <button type="button" data-snow-ledge data-action-item="game:${feat.id}" class="flex-1 min-h-[44px] rounded-2xl font-black text-sm text-[#05060A] bg-gradient-to-r from-[#38BDF8] to-[#8CFF3B] shadow-[0_0_20px_rgba(56,189,248,0.4)]">${ctaText}</button>
         </div>
       </div>
     `;
@@ -210,7 +210,7 @@ function renderGamesTab() {
               ${demoBadgeHtml(g)}
             </div>
           </div>
-          <button type="button" data-action-item="game:${g.id}" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-black ${btnCls}">${btnLbl}</button>
+          <button type="button" data-snow-ledge data-action-item="game:${g.id}" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-black ${btnCls}">${btnLbl}</button>
         </article>
       `;
     }).join('');
@@ -332,7 +332,7 @@ function handlePrimaryAction(item) {
   if (!item) return;
   if (item.type === 'game' && gameDemoStatus(item.id) === 'locked') {
     if (detailDlg.open) detailDlg.close();
-    triggerInstallFlow();
+    triggerInstallFlow(item);
     return;
   }
   location.href = itemUrl(item);
@@ -390,7 +390,7 @@ function openDetail(item) {
 
 $('dlgClose').onclick = () => detailDlg.close();
 $('dlgPrimary').onclick = () => handlePrimaryAction(activeItem);
-$('dlgInstall').onclick = () => { detailDlg.close(); triggerInstallFlow(); };
+$('dlgInstall').onclick = () => { detailDlg.close(); triggerInstallFlow(activeItem); };
 
 /* ---------- Book Reader & Local File Picker ---------- */
 const bookDlg = $('bookDialog');
@@ -658,15 +658,19 @@ async function runInstall() {
   try { await dp.prompt(); await dp.userChoice; } catch (e) { toast(T('toast.installFail')); }
   deferredPrompt = null;
 }
-function triggerInstallFlow() {
+function triggerInstallFlow(item) {
   if (isStandalone()) return;
+  if (window.InstallUI) {
+    window.InstallUI.start(item ? { title: item.title, iconHtml: item.icon } : { title: 'Games' });
+    return;
+  }
   if (deferredPrompt) runInstall();
   else if (isIOS && $('iosGuide').showModal) $('iosGuide').showModal();
   else if ($('manualGuide').showModal) $('manualGuide').showModal();
   else toast(T('toast.installManual'));
 }
 
-$('btnInstall').onclick = triggerInstallFlow;
+$('btnInstall').onclick = () => triggerInstallFlow(null);
 $('btnIosOk').onclick = () => $('iosGuide').close();
 $('btnManualOk').onclick = () => $('manualGuide').close();
 $('btnInstalledOk').onclick = () => showOnly(null);

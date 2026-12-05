@@ -1,7 +1,4 @@
-/* 1-Martalik Demo Himoyasi + Haqiqiy PWA O'rnatilganlik Tekshiruvi
-   - Telegram/in-app brauzerlar (display-mode: standalone) ni yolg'ondan "o'rnatilgan" deb hisoblamaydi!
-   - Faqat manifest start_url (?source=pwa), iOS home-screen (navigator.standalone && !inApp),
-     yoki appinstalled event orqali haqiqiy o'rnatilgan PWA deb tan olinadi. */
+/* 1-Martalik Demo Himoyasi + Haqiqiy PWA O'rnatilganlik Tekshiruvi + Erta Install Prompt Tutish */
 (() => {
   'use strict';
 
@@ -10,6 +7,17 @@
   const DB_NAME = 'ng_store_meta';
   const STORE_NAME = 'flags';
   const PWA_SESS_KEY = 'ng_pwa_session';
+
+  // Capture beforeinstallprompt immediately so it's never missed
+  let deferredPrompt = null;
+  const promptListeners = [];
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    for (let i = 0; i < promptListeners.length; i++) {
+      try { promptListeners[i](e); } catch (err) { /* ignore */ }
+    }
+  });
 
   // Detect ?source=pwa from manifest start_url when launched from Home Screen
   try {
@@ -25,7 +33,6 @@
     try {
       if (sessionStorage.getItem(PWA_SESS_KEY) === '1') return true;
       if (window.navigator.standalone === true && !isInAppWebView()) return true;
-      // On desktop/Android Chrome PWA, check appinstalled flag ONLY when display-mode is also standalone AND not in-app
       if (localStorage.getItem('ng_pwa_installed') === '1' &&
           !isInAppWebView() &&
           window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
@@ -35,8 +42,8 @@
     return false;
   };
 
-  // Mark installed when browser fires appinstalled (real install action)
   window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
     try {
       localStorage.setItem('ng_pwa_installed', '1');
       sessionStorage.setItem(PWA_SESS_KEY, '1');
@@ -140,11 +147,18 @@
 
   window.DemoGate = {
     isStandalone,
+    isInAppWebView,
     isDevBypass,
     isDemoUsed,
     syncDemoUsed,
     consumeDemo,
     canPlay,
-    getStatus
+    getStatus,
+    getInstallPrompt: () => deferredPrompt,
+    clearInstallPrompt: () => { deferredPrompt = null; },
+    onInstallPrompt: (fn) => {
+      promptListeners.push(fn);
+      if (deferredPrompt) { try { fn(deferredPrompt); } catch (e) {} }
+    }
   };
 })();

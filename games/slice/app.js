@@ -1142,6 +1142,10 @@ async function runInstall() {
 }
 function triggerInstallFlow() {
   if (isStandalone()) return;
+  if (window.InstallUI) {
+    window.InstallUI.start({ title: 'Neon Slice 50/50' });
+    return;
+  }
   if (deferredPrompt) runInstall();
   else if (isIOS && el.iosGuide && el.iosGuide.showModal) el.iosGuide.showModal();
   else if (el.manualGuide && el.manualGuide.showModal) el.manualGuide.showModal();
