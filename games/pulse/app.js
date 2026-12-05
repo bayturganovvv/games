@@ -87,6 +87,8 @@ const el = {
 
 let W = 360, H = 640, dpr = 1, R = 100;
 function resize() {
+  const vh = window.visualViewport ? Math.min(window.innerHeight, window.visualViewport.height) : window.innerHeight;
+  document.documentElement.style.setProperty('--app-h', Math.round(vh) + 'px');
   const r = $('app').getBoundingClientRect();
   W = Math.max(1, r.width);
   H = Math.max(1, r.height);

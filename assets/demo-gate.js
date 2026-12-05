@@ -1,6 +1,7 @@
-/* 1-Martalik Demo Himoyasi + PWA Yuklab Olish Boshqaruvi
-   - Brauzerda har bir o'yin faqat 1 marta demo o'ynaladi (qaytib chiqib kirsa ham saqlanadi).
-   - Ilova (PWA standalone) sifatida o'rnatilganda cheksiz ishlaydi! */
+/* 1-Martalik Demo Himoyasi + Haqiqiy PWA O'rnatilganlik Tekshiruvi
+   - Telegram/in-app brauzerlar (display-mode: standalone) ni yolg'ondan "o'rnatilgan" deb hisoblamaydi!
+   - Faqat manifest start_url (?source=pwa), iOS home-screen (navigator.standalone && !inApp),
+     yoki appinstalled event orqali haqiqiy o'rnatilgan PWA deb tan olinadi. */
 (() => {
   'use strict';
 
@@ -8,10 +9,39 @@
   const LS_PREFIX = 'ng_demo_used_';
   const DB_NAME = 'ng_store_meta';
   const STORE_NAME = 'flags';
+  const PWA_SESS_KEY = 'ng_pwa_session';
 
-  const isStandalone = () =>
-    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-    window.navigator.standalone === true;
+  // Detect ?source=pwa from manifest start_url when launched from Home Screen
+  try {
+    const sp = new URLSearchParams(location.search);
+    if (sp.get('source') === 'pwa') {
+      sessionStorage.setItem(PWA_SESS_KEY, '1');
+    }
+  } catch (e) { /* ignore */ }
+
+  const isInAppWebView = () => /Telegram|FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)/i.test(navigator.userAgent || '');
+
+  const isStandalone = () => {
+    try {
+      if (sessionStorage.getItem(PWA_SESS_KEY) === '1') return true;
+      if (window.navigator.standalone === true && !isInAppWebView()) return true;
+      // On desktop/Android Chrome PWA, check appinstalled flag ONLY when display-mode is also standalone AND not in-app
+      if (localStorage.getItem('ng_pwa_installed') === '1' &&
+          !isInAppWebView() &&
+          window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        return true;
+      }
+    } catch (e) { /* ignore */ }
+    return false;
+  };
+
+  // Mark installed when browser fires appinstalled (real install action)
+  window.addEventListener('appinstalled', () => {
+    try {
+      localStorage.setItem('ng_pwa_installed', '1');
+      sessionStorage.setItem(PWA_SESS_KEY, '1');
+    } catch (e) { /* ignore */ }
+  });
 
   const isDevBypass = () => {
     try {

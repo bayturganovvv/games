@@ -1,19 +1,15 @@
 /* ======================================================================
-   GAMES STORE KATALOGI (Play Market / App Store uslubida)
+   GAMES STORE KATALOGI (Play Market uslubida)
    ----------------------------------------------------------------------
-   Yangi O'YIN, ILOVA yoki KITOB qo'shish juda oson:
-   1) O'yin: games/<id>/ papkasini yarating va GAMES ga obyekt qo'shing.
-      Yoki tashqi PWA bo'lsa `url: 'https://...'` bering.
-   2) Ilova: apps/<id>/ papkasini yarating va APPS ga obyekt qo'shing
-      (yoki tashqi PWA link: `url: 'https://...'`).
-   3) Kitob: BOOKS ro'yxatiga matnli boblar (`chapters`) yoki
-      yuklab olinadigan PDF/fayl havolasi (`downloadUrl`) qo'shing.
-   Bu fayl ham sahifada, ham Service Worker (oflayn kesh) da o'qiladi.
+   Yangi O'YIN, ILOVA yoki KITOB qo'shish:
+   1) GAMES: games/<id>/ papkasini yarating va obyekt qo'shing.
+   2) APPS:  apps/<id>/ papkasi yoki tashqi `url` qo'shing.
+   3) BOOKS: `pdfUrl` yoki `chapters` bilan kitob qo'shing.
    ====================================================================== */
 
 var HUB = {
   name: 'Games',
-  tagline: 'Tez, aniq, neon Play Market'
+  tagline: 'Qishki Neon Play Market'
 };
 
 var GAMES = [
@@ -49,46 +45,6 @@ var GAMES = [
   }
 ];
 
-var APPS = [
-  {
-    id: 'focus',
-    type: 'app',
-    title: 'Neon Focus',
-    descKey: 'a.focus.desc',
-    categoryKey: 'cat.productivity',
-    rating: '4.9',
-    size: '22 KB',
-    hue: 160,
-    url: './apps/focus/index.html',
-    tags: ['Pomodoro', 'Offline', 'PWA'],
-    files: ['', 'index.html'],
-    icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="20" fill="rgba(25,242,255,.12)" stroke="#19F2FF" stroke-width="3.5"/><path d="M32 22v12l8 5" fill="none" stroke="#8CFF3B" stroke-width="3.5" stroke-linecap="round"/><line x1="25" y1="9" x2="39" y2="9" stroke="#19F2FF" stroke-width="3.5" stroke-linecap="round"/></svg>'
-  }
-];
+var APPS = [];
 
-var BOOKS = [
-  {
-    id: 'book-flow',
-    type: 'book',
-    titleKey: 'b.flow.title',
-    authorKey: 'b.flow.author',
-    descKey: 'b.flow.desc',
-    categoryKey: 'cat.selfdev',
-    rating: '4.9',
-    pages: '4 bob · 5 min',
-    hue: 265,
-    chaptersKey: 'b.flow.chapters'
-  },
-  {
-    id: 'book-reflex',
-    type: 'book',
-    titleKey: 'b.reflex.title',
-    authorKey: 'b.reflex.author',
-    descKey: 'b.reflex.desc',
-    categoryKey: 'cat.guide',
-    rating: '4.8',
-    pages: '3 bob · 4 min',
-    hue: 45,
-    chaptersKey: 'b.reflex.chapters'
-  }
-];
+var BOOKS = [];

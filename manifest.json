@@ -1,10 +1,10 @@
 {
   "id": "./",
-  "name": "Games",
+  "name": "Games — Neon Winter Market",
   "short_name": "Games",
-  "description": "Tez o'ynaladigan neon o'yinlar: bitta ilovada.",
+  "description": "Qishki Yangi Yil neon o'yinlar, ilovalar va kitoblar do'koni.",
   "lang": "uz",
-  "start_url": "./",
+  "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -31,12 +31,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%2307070D%22%2F%3E%3Cpath%20d%3D%22M256%2082%20L284%20228%20L430%20256%20L284%20284%20L256%20430%20L228%20284%20L82%20256%20L228%20228%20Z%22%20fill%3D%22%23FF2E93%22%20stroke%3D%22%23FF2E93%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22%20fill-opacity%3D%22.85%22%2F%3E%3Cpath%20d%3D%22M256%20150%20L270%20242%20L362%20256%20L270%20270%20L256%20362%20L242%20270%20L150%20256%20L242%20242%20Z%22%20fill%3D%22%23FFB02E%22%20transform%3D%22rotate%2845%20256%20256%29%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2220%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }

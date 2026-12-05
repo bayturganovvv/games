@@ -20,7 +20,7 @@
 <body class="bg-[#07070D] text-[#EEF0FF] antialiased overflow-hidden select-none">
 <canvas id="bg3d" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
 
-<div id="app" class="relative z-10 mx-auto w-full max-w-[560px] h-[100dvh] overflow-hidden">
+<div id="app" class="relative z-10 mx-auto w-full max-w-[560px] overflow-hidden">
   <canvas id="game" class="absolute inset-0 w-full h-full block touch-none z-[1]" aria-label="O'yin maydoni"></canvas>
 
   <!-- HUD -->
@@ -96,7 +96,7 @@
       </div>
 
       <!-- Bottom Thumb Zone (Always visible, never cut off) -->
-      <div class="actions shrink-0 flex flex-col gap-2 pt-1">
+      <div class="actions shrink-0 flex flex-col gap-2 pt-1" data-snow-ledge>
         <div class="grid grid-cols-2 gap-2">
           <a id="btnHub" class="btn text border border-white/10 bg-white/5" href="../../index.html" data-i18n="btn.hub">Barcha o'yinlar</a>
           <button type="button" id="btnInstall" class="btn ghost" hidden data-i18n="btn.install">Ilovani o'rnatish</button>
@@ -139,7 +139,7 @@
       </div>
 
       <!-- Bottom Thumb Zone (1-thumb fast restart / download) -->
-      <div class="actions shrink-0 flex flex-col gap-2 pt-1">
+      <div class="actions shrink-0 flex flex-col gap-2 pt-1" data-snow-ledge>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btnMenu" class="btn text border border-white/10 bg-white/5" data-i18n="btn.menu">Menyu</button>
           <button type="button" id="btnShare" class="btn secondary" data-i18n="btn.share">Do'stlarni chorlash</button>
@@ -209,6 +209,7 @@
 
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:16px sans-serif">O'yin uchun JavaScript yoqilgan bo'lishi kerak.</p></noscript>
 <script src="../../assets/bg3d.js"></script>
+<script src="../../assets/snow.js"></script>
 <script src="../../assets/presence.js"></script>
 <script src="../../assets/demo-gate.js"></script>
 <script src="../../i18n.js"></script>

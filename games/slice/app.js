@@ -247,6 +247,8 @@ function levelParams(L) {
 }
 
 function resize() {
+  const vh = window.visualViewport ? Math.min(window.innerHeight, window.visualViewport.height) : window.innerHeight;
+  document.documentElement.style.setProperty('--app-h', Math.round(vh) + 'px');
   const app = $('app');
   const r = app.getBoundingClientRect();
   W = Math.max(1, r.width); H = Math.max(1, r.height);

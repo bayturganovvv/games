@@ -1,4 +1,4 @@
-/* Games Store — tillar (uz / ru / en). Hub, o'yinlar, ilovalar va kitoblar shu faylni ishlatadi. */
+/* Games Store — tillar (uz / ru / en). Hub, o'yinlar va kitoblar shu faylni ishlatadi. */
 (function () {
   'use strict';
   var LANGS = ['uz', 'ru', 'en'];
@@ -6,7 +6,7 @@
 
   var DICT = {
     uz: {
-      'hub.tagline': 'Tez, aniq, neon Play Market',
+      'hub.tagline': 'Qishki Neon Play Market ❄️',
       'hub.soonTitle': 'Keyingi o\'yin yo\'lda',
       'hub.soonDesc': 'Yangi o\'yinlar shu yerga qo\'shiladi',
       'best': 'Rekord',
@@ -22,13 +22,14 @@
       'btn.ios': 'Tushundim',
       'btn.ok': 'Yaxshi',
 
-      // Live Online
+      'app.updating': 'Ilova yangilanmoqda...',
+      'app.updatingSub': 'Eng so\'nggi versiya va kesh yuklanmoqda',
+
       'presence.total': '{n} onlayn',
       'presence.inGame': '{n} shu yerda · {total} jami',
       'presence.offline': 'Oflayn',
       'presence.liveWord': 'onlayn',
 
-      // 1x Demo Gate
       'demo.badgeLeft': '1x bepul demo',
       'demo.badgeUsed': 'Demo tugadi',
       'demo.badgeShort': '1x Demo',
@@ -38,7 +39,6 @@
       'demo.oneTimeInfo': 'Brauzerda 1 martalik bepul demo. O\'rnatilgandan so\'ng cheksiz ishlaydi.',
       'demo.btnInstallNow': 'Yuklab olish / O\'rnatish',
 
-      // Play Market Store
       'tab.games': 'O\'yinlar',
       'tab.apps': 'Ilovalar',
       'tab.books': 'Kitoblar',
@@ -48,7 +48,7 @@
       'store.featured': 'Top tanlov',
       'store.gamesAll': 'Barcha o\'yinlar',
       'store.appsAll': 'PWA Ilovalar',
-      'store.booksAll': 'Neon Kitoblar',
+      'store.booksAll': 'Kitoblar',
       'store.items': 'ta',
       'store.empty': 'Hech narsa topilmadi',
       'store.unlocked': 'O\'rnatilgan ✓',
@@ -56,15 +56,11 @@
       'store.rating': 'Reyting',
       'store.size': 'Hajm',
       'store.offline': 'Internetsiz',
-      'store.appsAddTitle': 'Yangi PWA ilova qo\'shish oson',
-      'store.appsAddDesc': 'games.js faylidagi APPS ro\'yxatiga yangi PWA havola yoki papka qo\'shing — darhol shu yerda chiqadi.',
+      'store.appsSoonTitle': 'Yangi ilovalar tez kunda',
+      'store.appsSoonDesc': 'Tez orada foydali PWA ilovalar shu yerda paydo bo\'ladi.',
       'cat.precision': 'Aniq kesish',
       'cat.reflex': 'Reaksiya',
-      'cat.productivity': 'Foydali',
-      'cat.selfdev': 'Rivojlanish',
-      'cat.guide': 'Qo\'llanma',
 
-      // Neon Slice 50/50
       'hud.acc': 'Aniqlik',
       'hud.streak': 'Seriya',
       'hud.lvlPre': '',
@@ -117,7 +113,6 @@
       'k.fail': 'Aniq kesilmadi',
       'g.slice.desc': 'Shaklni aynan ikkiga bo\'l. 49–51% bo\'lsa PERFECT.',
 
-      // Neon Pulse
       'g.pulse.desc': 'Bitta bosish. Pushti zonada bosing va kombo yig\'ing.',
       'np.tagline': 'Bitta bosish. Bitta imkoniyat. Sof reaksiya.',
       'np.rule1': 'Neon nuqta halqa bo\'ylab aylanadi — pushti zonaga kirganda bosing.',
@@ -131,40 +126,20 @@
       'np.comboPop': 'KOMBO x{x}',
       'np.shareText': 'Neon Pulse o\'yinida {n} ball to\'pladim (rekord: {best})! Mendan o\'ta olasanmi?',
 
-      // Neon Focus App
-      'a.focus.desc': '25 daqiqalik diqqatni jamlash (Pomodoro) oflayn taymeri.',
-      'app.focus.badge': 'Fokus Taymeri',
-      'app.focus.sub': 'O\'qish va ishlash uchun oflayn Pomodoro',
-      'app.focus.work': 'Fokus',
-      'app.focus.break': 'Tanaffus',
-      'app.focus.start': 'Boshlash',
-      'app.focus.pause': 'Pauza',
-      'app.focus.reset': 'Nolga tushirish',
-
-      // Books
+      'book.libTitle': 'O\'qish zali (PDF / TXT)',
+      'book.libDesc': 'Telefondagi istalgan PDF yoki TXT kitobni oching — oflayn saqlanadi.',
+      'book.pickBtn': '+ Kitob ochish',
+      'book.localTag': 'Qurilmadan',
+      'book.emptyTitle': 'Kitob javoni bo\'sh',
+      'book.emptyDesc': 'Yuqoridagi «+ Kitob ochish» tugmasi orqali telefoningizdagi PDF yoki TXT kitobni yuklang.',
       'book.read': 'O\'qish',
+      'book.delete': 'O\'chirish',
       'book.dlShort': 'Yuklab olish',
-      'book.download': 'Yuklab olish (.txt)',
-      'book.downloaded': 'Kitob yuklab olindi!',
-      'b.flow.title': 'Oqim va Diqqat San\'ati',
-      'b.flow.author': 'Neon Kutubxona',
-      'b.flow.desc': 'Chalg\'imasdan ishlash, reaksiya va miyani tetik tutish bo\'yicha qisqa amaliy kitobcha.',
-      'b.flow.chapters': [
-        '1-bob: Oqim (Flow) holati nima?\nInson biror ishga to\'liq sho\'ng\'ib ketganda vaqt sezilmay qoladi. Bu holatga kirish uchun vazifa na juda oson, na juda qiyin bo\'lishi kerak — xuddi Neon Slice va Neon Pulse kabi daraja asta-sekin oshib boradi.',
-        '2-bob: 25 daqiqalik chuqur fokus\nTelefon bildirishnomalarini o\'chiring, Neon Focus taymerini 25 daqiqaga qo\'ying va bitta vazifani oxiriga yetkazing. Qisqa 5 daqiqalik tanaffus miyani qayta quvvatlaydi.',
-        '3-bob: Kichik g\'alabalar kuchi\nHar kuni 1% yaxshilanish yil oxirida katta sakrashga olib keladi. Kichik seriyalarni (streak) uzmasdan davom eting.'
-      ],
-      'b.reflex.title': 'Reaksiya va Aniqlik Sirlari',
-      'b.reflex.author': 'Arcade Pro Qo\'llanma',
-      'b.reflex.desc': '50/50 kesish va ritmik bosishda yuqori rekord qo\'yish usullari.',
-      'b.reflex.chapters': [
-        '1-bob: Ko\'z va barmoq sinxronizatsiyasi\nNeon Pulse\'da nuqtani quvmang — nigohni pushti zonaning markaziga qarating. Nuqta o\'zi kelishini kuting va bitta yengil teginish qiling.',
-        '2-bob: Simmetriya hissi\nNeon Slice\'da chiziqni shakl markazidan o\'tkazing. Shakl aylanayotganda uning burchaklarini emas, umumiy og\'irlik markazini mo\'ljalga oling.',
-        '3-bob: Oflayn mashq\nIlovani bosh ekranga o\'rnating va internetsiz rejimda ham reaksiyangizni charxlang!'
-      ]
+      'book.download': 'Yuklab olish',
+      'book.openExternal': 'PDFni to\'liq ekranda ochish'
     },
     ru: {
-      'hub.tagline': 'Быстрый неоновый Play Market',
+      'hub.tagline': 'Зимний неоновый Play Market ❄️',
       'hub.soonTitle': 'Следующая игра скоро',
       'hub.soonDesc': 'Новые игры появятся здесь',
       'best': 'Рекорд',
@@ -179,6 +154,9 @@
       'btn.resume': 'Продолжить',
       'btn.ios': 'Понятно',
       'btn.ok': 'Хорошо',
+
+      'app.updating': 'Обновление приложения...',
+      'app.updatingSub': 'Загрузка последней версии и кэша',
 
       'presence.total': '{n} онлайн',
       'presence.inGame': '{n} в игре · {total} всего',
@@ -203,7 +181,7 @@
       'store.featured': 'Выбор редакции',
       'store.gamesAll': 'Все игры',
       'store.appsAll': 'PWA Приложения',
-      'store.booksAll': 'Неоновые книги',
+      'store.booksAll': 'Книги',
       'store.items': 'шт.',
       'store.empty': 'Ничего не найдено',
       'store.unlocked': 'Установлено ✓',
@@ -211,13 +189,10 @@
       'store.rating': 'Рейтинг',
       'store.size': 'Размер',
       'store.offline': 'Без сети',
-      'store.appsAddTitle': 'Легко добавить своё PWA',
-      'store.appsAddDesc': 'Добавьте запись в список APPS в файле games.js — приложение сразу появится здесь.',
+      'store.appsSoonTitle': 'Приложения скоро появятся',
+      'store.appsSoonDesc': 'Скоро здесь будут добавлены полезные PWA приложения.',
       'cat.precision': 'Точность',
       'cat.reflex': 'Реакция',
-      'cat.productivity': 'Полезное',
-      'cat.selfdev': 'Саморазвитие',
-      'cat.guide': 'Гайд',
 
       'hud.acc': 'Точность',
       'hud.streak': 'Серия',
@@ -284,38 +259,20 @@
       'np.comboPop': 'КОМБО x{x}',
       'np.shareText': 'Я набрал {n} очков в Neon Pulse (рекорд: {best})! Попробуй побить!',
 
-      'a.focus.desc': 'Офлайн таймер фокусировки (Pomodoro) на 25 минут.',
-      'app.focus.badge': 'Таймер фокуса',
-      'app.focus.sub': 'Офлайн Pomodoro для учёбы и работы',
-      'app.focus.work': 'Фокус',
-      'app.focus.break': 'Перерыв',
-      'app.focus.start': 'Старт',
-      'app.focus.pause': 'Пауза',
-      'app.focus.reset': 'Сброс',
-
+      'book.libTitle': 'Читальный зал (PDF / TXT)',
+      'book.libDesc': 'Откройте любую PDF или TXT книгу с устройства — сохранится офлайн.',
+      'book.pickBtn': '+ Открыть книгу',
+      'book.localTag': 'С устройства',
+      'book.emptyTitle': 'Книжная полка пуста',
+      'book.emptyDesc': 'Нажмите «+ Открыть книгу» выше, чтобы открыть PDF или TXT файл с телефона.',
       'book.read': 'Читать',
+      'book.delete': 'Удалить',
       'book.dlShort': 'Скачать',
-      'book.download': 'Скачать (.txt)',
-      'book.downloaded': 'Книга скачана!',
-      'b.flow.title': 'Искусство Потока и Фокуса',
-      'b.flow.author': 'Неоновая Библиотека',
-      'b.flow.desc': 'Короткая практическая книга о концентрации, реакции и ясности ума.',
-      'b.flow.chapters': [
-        'Глава 1: Что такое состояние Потока?\nКогда вы полностью погружены в задачу, время исчезает. Секрет в балансе сложности — как в Neon Slice и Neon Pulse, где темп растёт шаг за шагом.',
-        'Глава 2: 25 минут глубокого фокуса\nОтключите уведомления, запустите Neon Focus на 25 минут и доведите дело до конца. Короткий 5-минутный перерыв перезагружает внимание.',
-        'Глава 3: Сила маленьких серий\nПостоянство побеждает рывки. Улучшение на 1% каждый день даёт огромный результат через год.'
-      ],
-      'b.reflex.title': 'Секреты Реакции и Точности',
-      'b.reflex.author': 'Гид Arcade Pro',
-      'b.reflex.desc': 'Как ставить рекорды в разрезах 50/50 и ритмичных тапах.',
-      'b.reflex.chapters': [
-        'Глава 1: Синхронизация взгляда и пальца\nВ Neon Pulse не гоняйтесь глазами за точкой — смотрите на центр розовой зоны и жмите в момент входа.',
-        'Глава 2: Чувство центра\nВ Neon Slice ведите линию через геометрический центр фигуры, ориентируясь на симметрию сторон.',
-        'Глава 3: Тренируйтесь офлайн\nУстановите приложение на главный экран и играйте без интернета без ограничений!'
-      ]
+      'book.download': 'Скачать',
+      'book.openExternal': 'Открыть PDF на весь экран'
     },
     en: {
-      'hub.tagline': 'Fast, crisp neon Play Market',
+      'hub.tagline': 'Winter Neon Play Market ❄️',
       'hub.soonTitle': 'Next game coming soon',
       'hub.soonDesc': 'New games will be added here',
       'best': 'Best',
@@ -330,6 +287,9 @@
       'btn.resume': 'Resume',
       'btn.ios': 'Got it',
       'btn.ok': 'OK',
+
+      'app.updating': 'Updating app...',
+      'app.updatingSub': 'Fetching latest version and refreshing cache',
 
       'presence.total': '{n} online',
       'presence.inGame': '{n} playing · {total} total',
@@ -354,7 +314,7 @@
       'store.featured': 'Editor\'s Choice',
       'store.gamesAll': 'All games',
       'store.appsAll': 'PWA Apps',
-      'store.booksAll': 'Neon Books',
+      'store.booksAll': 'Books',
       'store.items': 'items',
       'store.empty': 'Nothing found',
       'store.unlocked': 'Installed ✓',
@@ -362,13 +322,10 @@
       'store.rating': 'Rating',
       'store.size': 'Size',
       'store.offline': 'Offline',
-      'store.appsAddTitle': 'Add your own PWA apps easily',
-      'store.appsAddDesc': 'Add an entry to APPS in games.js and it automatically appears here in the store.',
+      'store.appsSoonTitle': 'Apps coming soon',
+      'store.appsSoonDesc': 'Useful offline PWA apps will appear here soon.',
       'cat.precision': 'Precision',
       'cat.reflex': 'Reflex',
-      'cat.productivity': 'Utility',
-      'cat.selfdev': 'Growth',
-      'cat.guide': 'Guide',
 
       'hud.acc': 'Accuracy',
       'hud.streak': 'Streak',
@@ -435,35 +392,17 @@
       'np.comboPop': 'COMBO x{x}',
       'np.shareText': 'I scored {n} in Neon Pulse (best: {best})! Can you beat me?',
 
-      'a.focus.desc': '25-minute offline Pomodoro focus timer.',
-      'app.focus.badge': 'Focus Timer',
-      'app.focus.sub': 'Offline Pomodoro for study and deep work',
-      'app.focus.work': 'Focus',
-      'app.focus.break': 'Break',
-      'app.focus.start': 'Start',
-      'app.focus.pause': 'Pause',
-      'app.focus.reset': 'Reset',
-
+      'book.libTitle': 'Reading Room (PDF / TXT)',
+      'book.libDesc': 'Open any PDF or TXT book from your device — saved offline.',
+      'book.pickBtn': '+ Open book',
+      'book.localTag': 'From device',
+      'book.emptyTitle': 'Bookshelf is empty',
+      'book.emptyDesc': 'Tap "+ Open book" above to open a PDF or TXT book from your device.',
       'book.read': 'Read',
+      'book.delete': 'Remove',
       'book.dlShort': 'Download',
-      'book.download': 'Download (.txt)',
-      'book.downloaded': 'Book downloaded!',
-      'b.flow.title': 'The Art of Flow & Focus',
-      'b.flow.author': 'Neon Library',
-      'b.flow.desc': 'A short practical mini-book on focus, sharp reflexes, and mental clarity.',
-      'b.flow.chapters': [
-        'Chapter 1: What is Flow?\nWhen you are fully immersed in a challenge, time disappears. The secret is matching skill with rising difficulty — just like Neon Slice and Neon Pulse.',
-        'Chapter 2: 25 Minutes of Deep Work\nSilence distractions, set Neon Focus to 25 minutes, and finish one meaningful task. A 5-minute break recharges your mind.',
-        'Chapter 3: The Power of Streaks\nSmall daily wins compound into mastery. Keep your streak alive.'
-      ],
-      'b.reflex.title': 'Secrets of Reflex & Precision',
-      'b.reflex.author': 'Arcade Pro Guide',
-      'b.reflex.desc': 'Tips for hitting 50/50 slices and high-speed Neon Pulse combos.',
-      'b.reflex.chapters': [
-        'Chapter 1: Eye-Thumb Sync\nIn Neon Pulse, anchor your eyes on the magenta zone instead of chasing the dot. Let it come to you.',
-        'Chapter 2: Center of Mass\nIn Neon Slice, aim through the geometric center of rotating polygons rather than their vertices.',
-        'Chapter 3: Train Offline\nInstall the app to your home screen to practice anytime with zero lag and no internet needed.'
-      ]
+      'book.download': 'Download',
+      'book.openExternal': 'Open PDF full screen'
     }
   };
 
