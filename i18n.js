@@ -1,9 +1,4 @@
-/* Games — tillar (uz / ru / en). Hub ham, o'yinlar ham shu faylni ishlatadi.
-   Til localStorage'da 'games_lang' kalitida saqlanadi, shuning uchun hubda
-   tanlangan til o'yinda ham o'zi qoladi.
-   Yangi matn qo'shish: DICT ichida uchala tilga bir xil kalit yozing.
-   HTML'da:  data-i18n="kalit"   (oddiy matn)   yoki   data-i18n-html="kalit"   (<b> bor matn)
-   JS'da:    I18N.t('kalit', { n: 5 })                                               */
+/* Games Store — tillar (uz / ru / en). Hub, o'yinlar, ilovalar va kitoblar shu faylni ishlatadi. */
 (function () {
   'use strict';
   var LANGS = ['uz', 'ru', 'en'];
@@ -11,12 +6,14 @@
 
   var DICT = {
     uz: {
-      'hub.tagline': 'Tez, aniq, neon o\'yinlar',
+      'hub.tagline': 'Tez, aniq, neon Play Market',
       'hub.soonTitle': 'Keyingi o\'yin yo\'lda',
       'hub.soonDesc': 'Yangi o\'yinlar shu yerga qo\'shiladi',
       'best': 'Rekord',
       'btn.install': 'Ilovani o\'rnatish',
+      'btn.installShort': 'Yuklab olish',
       'btn.hub': 'Barcha o\'yinlar',
+      'btn.store': 'Do\'konga qaytish',
       'btn.play': 'O\'ynash',
       'btn.restart': 'Qayta urinish',
       'btn.share': 'Do\'stlarni chorlash',
@@ -24,6 +21,50 @@
       'btn.resume': 'Davom etish',
       'btn.ios': 'Tushundim',
       'btn.ok': 'Yaxshi',
+
+      // Live Online
+      'presence.total': '{n} onlayn',
+      'presence.inGame': '{n} shu yerda · {total} jami',
+      'presence.offline': 'Oflayn',
+      'presence.liveWord': 'onlayn',
+
+      // 1x Demo Gate
+      'demo.badgeLeft': '1x bepul demo',
+      'demo.badgeUsed': 'Demo tugadi',
+      'demo.badgeShort': '1x Demo',
+      'demo.needInstallShort': 'O\'rnatish kerak',
+      'demo.endedTitle': '1 martalik bepul demo tugadi',
+      'demo.endedDesc': 'Brauzerda har bir o\'yin faqat 1 marta demo beriladi. Cheksiz va internetsiz o\'ynash uchun ilovani yuklab oling.',
+      'demo.oneTimeInfo': 'Brauzerda 1 martalik bepul demo. O\'rnatilgandan so\'ng cheksiz ishlaydi.',
+      'demo.btnInstallNow': 'Yuklab olish / O\'rnatish',
+
+      // Play Market Store
+      'tab.games': 'O\'yinlar',
+      'tab.apps': 'Ilovalar',
+      'tab.books': 'Kitoblar',
+      'store.search': 'O\'yin, ilova yoki kitob qidirish...',
+      'store.pwaTitle': 'Oflayn + Cheksiz',
+      'store.pwaDesc': 'Brauzerda har o\'yin 1x demo. Ilovani o\'rnating — hammasi cheksiz ochiladi!',
+      'store.featured': 'Top tanlov',
+      'store.gamesAll': 'Barcha o\'yinlar',
+      'store.appsAll': 'PWA Ilovalar',
+      'store.booksAll': 'Neon Kitoblar',
+      'store.items': 'ta',
+      'store.empty': 'Hech narsa topilmadi',
+      'store.unlocked': 'O\'rnatilgan ✓',
+      'store.open': 'Ochish',
+      'store.rating': 'Reyting',
+      'store.size': 'Hajm',
+      'store.offline': 'Internetsiz',
+      'store.appsAddTitle': 'Yangi PWA ilova qo\'shish oson',
+      'store.appsAddDesc': 'games.js faylidagi APPS ro\'yxatiga yangi PWA havola yoki papka qo\'shing — darhol shu yerda chiqadi.',
+      'cat.precision': 'Aniq kesish',
+      'cat.reflex': 'Reaksiya',
+      'cat.productivity': 'Foydali',
+      'cat.selfdev': 'Rivojlanish',
+      'cat.guide': 'Qo\'llanma',
+
+      // Neon Slice 50/50
       'hud.acc': 'Aniqlik',
       'hud.streak': 'Seriya',
       'hud.lvlPre': '',
@@ -44,9 +85,11 @@
       'ios.s1': 'Safari pastidagi <b>Ulashish</b> tugmasini bosing',
       'ios.s2': 'Ro\'yxatdan <b>Add to Home Screen</b> ni tanlang',
       'ios.s3': 'Yuqoridagi <b>Add</b> tugmasini bosing',
+      'manual.title': 'Ilovani yuklab olish',
+      'manual.desc': 'Brauzer menyusidan (⋮) «Ilovani o\'rnatish» yoki «Bosh ekranga qo\'shish» ni tanlang. Shundan so\'ng ilova internetsiz va cheksiz ishlaydi.',
       'inst.title': 'O\'rnatildi!',
-      'inst.textGame': 'Endi bosh ekrandagi ilova ikonkasidan oching: u butun ekranda va internetsiz ishlaydi. Barcha o\'yinlar shu yerda.',
-      'inst.textHub': 'Endi bosh ekrandagi ilova ikonkasidan oching: u butun ekranda va internetsiz ishlaydi.',
+      'inst.textGame': 'Endi bosh ekrandagi ilova ikonkasidan oching: u butun ekranda, cheksiz va internetsiz ishlaydi.',
+      'inst.textHub': 'Endi bosh ekrandagi ilova ikonkasidan oching: u butun ekranda, cheksiz va internetsiz ishlaydi.',
       'toast.installFail': 'O\'rnatib bo\'lmadi. Brauzer menyusidan «Ilovani o\'rnatish» ni tanlang.',
       'toast.installManual': 'Brauzer menyusidan «Ilovani o\'rnatish» yoki «Bosh ekranga qo\'shish» ni tanlang.',
       'toast.copied': 'Nusxalandi. Do\'stlaringizga yuboring!',
@@ -72,15 +115,63 @@
       'k.time': 'Vaqt tugadi',
       'k.close': 'Ozgina yetmadi',
       'k.fail': 'Aniq kesilmadi',
-      'g.slice.desc': 'Shaklni aynan ikkiga bo\'l. 49–51% bo\'lsa PERFECT.'
+      'g.slice.desc': 'Shaklni aynan ikkiga bo\'l. 49–51% bo\'lsa PERFECT.',
+
+      // Neon Pulse
+      'g.pulse.desc': 'Bitta bosish. Pushti zonada bosing va kombo yig\'ing.',
+      'np.tagline': 'Bitta bosish. Bitta imkoniyat. Sof reaksiya.',
+      'np.rule1': 'Neon nuqta halqa bo\'ylab aylanadi — pushti zonaga kirganda bosing.',
+      'np.rule2': 'Har bir urish yo\'nalishni teskari buradi, tezlashtiradi va zonani kichraytiradi.',
+      'np.rule3': 'Oq chiziqda PERFECT chiqadi va kombo ochko beradi!',
+      'np.combo': 'Kombo',
+      'np.maxCombo': 'Maks kombo',
+      'np.scoreLbl': 'ball to\'plandi',
+      'np.tapStart': 'BOSHLASH UCHUN BOSING',
+      'np.perfect': 'PERFECT!',
+      'np.comboPop': 'KOMBO x{x}',
+      'np.shareText': 'Neon Pulse o\'yinida {n} ball to\'pladim (rekord: {best})! Mendan o\'ta olasanmi?',
+
+      // Neon Focus App
+      'a.focus.desc': '25 daqiqalik diqqatni jamlash (Pomodoro) oflayn taymeri.',
+      'app.focus.badge': 'Fokus Taymeri',
+      'app.focus.sub': 'O\'qish va ishlash uchun oflayn Pomodoro',
+      'app.focus.work': 'Fokus',
+      'app.focus.break': 'Tanaffus',
+      'app.focus.start': 'Boshlash',
+      'app.focus.pause': 'Pauza',
+      'app.focus.reset': 'Nolga tushirish',
+
+      // Books
+      'book.read': 'O\'qish',
+      'book.dlShort': 'Yuklab olish',
+      'book.download': 'Yuklab olish (.txt)',
+      'book.downloaded': 'Kitob yuklab olindi!',
+      'b.flow.title': 'Oqim va Diqqat San\'ati',
+      'b.flow.author': 'Neon Kutubxona',
+      'b.flow.desc': 'Chalg\'imasdan ishlash, reaksiya va miyani tetik tutish bo\'yicha qisqa amaliy kitobcha.',
+      'b.flow.chapters': [
+        '1-bob: Oqim (Flow) holati nima?\nInson biror ishga to\'liq sho\'ng\'ib ketganda vaqt sezilmay qoladi. Bu holatga kirish uchun vazifa na juda oson, na juda qiyin bo\'lishi kerak — xuddi Neon Slice va Neon Pulse kabi daraja asta-sekin oshib boradi.',
+        '2-bob: 25 daqiqalik chuqur fokus\nTelefon bildirishnomalarini o\'chiring, Neon Focus taymerini 25 daqiqaga qo\'ying va bitta vazifani oxiriga yetkazing. Qisqa 5 daqiqalik tanaffus miyani qayta quvvatlaydi.',
+        '3-bob: Kichik g\'alabalar kuchi\nHar kuni 1% yaxshilanish yil oxirida katta sakrashga olib keladi. Kichik seriyalarni (streak) uzmasdan davom eting.'
+      ],
+      'b.reflex.title': 'Reaksiya va Aniqlik Sirlari',
+      'b.reflex.author': 'Arcade Pro Qo\'llanma',
+      'b.reflex.desc': '50/50 kesish va ritmik bosishda yuqori rekord qo\'yish usullari.',
+      'b.reflex.chapters': [
+        '1-bob: Ko\'z va barmoq sinxronizatsiyasi\nNeon Pulse\'da nuqtani quvmang — nigohni pushti zonaning markaziga qarating. Nuqta o\'zi kelishini kuting va bitta yengil teginish qiling.',
+        '2-bob: Simmetriya hissi\nNeon Slice\'da chiziqni shakl markazidan o\'tkazing. Shakl aylanayotganda uning burchaklarini emas, umumiy og\'irlik markazini mo\'ljalga oling.',
+        '3-bob: Oflayn mashq\nIlovani bosh ekranga o\'rnating va internetsiz rejimda ham reaksiyangizni charxlang!'
+      ]
     },
     ru: {
-      'hub.tagline': 'Быстрые, точные, неоновые игры',
+      'hub.tagline': 'Быстрый неоновый Play Market',
       'hub.soonTitle': 'Следующая игра скоро',
       'hub.soonDesc': 'Новые игры появятся здесь',
       'best': 'Рекорд',
       'btn.install': 'Установить приложение',
+      'btn.installShort': 'Скачать',
       'btn.hub': 'Все игры',
+      'btn.store': 'В магазин',
       'btn.play': 'Играть',
       'btn.restart': 'Ещё раз',
       'btn.share': 'Позвать друзей',
@@ -88,6 +179,46 @@
       'btn.resume': 'Продолжить',
       'btn.ios': 'Понятно',
       'btn.ok': 'Хорошо',
+
+      'presence.total': '{n} онлайн',
+      'presence.inGame': '{n} в игре · {total} всего',
+      'presence.offline': 'Офлайн',
+      'presence.liveWord': 'онлайн',
+
+      'demo.badgeLeft': '1x демо бесплатно',
+      'demo.badgeUsed': 'Демо окончено',
+      'demo.badgeShort': '1x Демо',
+      'demo.needInstallShort': 'Нужна установка',
+      'demo.endedTitle': 'Разовое демо закончилось',
+      'demo.endedDesc': 'В браузере доступна только 1 демо-попытка. Установите приложение для безлимитной игры без интернета.',
+      'demo.oneTimeInfo': '1 бесплатная попытка в браузере. После установки — безлимит.',
+      'demo.btnInstallNow': 'Скачать / Установить',
+
+      'tab.games': 'Игры',
+      'tab.apps': 'Приложения',
+      'tab.books': 'Книги',
+      'store.search': 'Поиск игр, приложений и книг...',
+      'store.pwaTitle': 'Офлайн + Безлимит',
+      'store.pwaDesc': 'В браузере 1 демо на игру. Установите приложение — всё откроется навсегда!',
+      'store.featured': 'Выбор редакции',
+      'store.gamesAll': 'Все игры',
+      'store.appsAll': 'PWA Приложения',
+      'store.booksAll': 'Неоновые книги',
+      'store.items': 'шт.',
+      'store.empty': 'Ничего не найдено',
+      'store.unlocked': 'Установлено ✓',
+      'store.open': 'Открыть',
+      'store.rating': 'Рейтинг',
+      'store.size': 'Размер',
+      'store.offline': 'Без сети',
+      'store.appsAddTitle': 'Легко добавить своё PWA',
+      'store.appsAddDesc': 'Добавьте запись в список APPS в файле games.js — приложение сразу появится здесь.',
+      'cat.precision': 'Точность',
+      'cat.reflex': 'Реакция',
+      'cat.productivity': 'Полезное',
+      'cat.selfdev': 'Саморазвитие',
+      'cat.guide': 'Гайд',
+
       'hud.acc': 'Точность',
       'hud.streak': 'Серия',
       'hud.lvlPre': '',
@@ -108,9 +239,11 @@
       'ios.s1': 'Нажмите <b>Поделиться</b> внизу Safari',
       'ios.s2': 'Выберите в списке <b>Add to Home Screen</b>',
       'ios.s3': 'Нажмите <b>Add</b> вверху',
+      'manual.title': 'Установка приложения',
+      'manual.desc': 'Откройте меню браузера (⋮) и выберите «Установить приложение» или «На главный экран».',
       'inst.title': 'Установлено!',
-      'inst.textGame': 'Теперь открывай через значок на главном экране: на весь экран и без интернета. Все игры тоже здесь.',
-      'inst.textHub': 'Теперь открывай через значок на главном экране: на весь экран и без интернета.',
+      'inst.textGame': 'Теперь открывайте с иконки на главном экране: безлимитно и без интернета.',
+      'inst.textHub': 'Теперь открывайте с иконки на главном экране: безлимитно и без интернета.',
       'toast.installFail': 'Не удалось установить. Выберите «Установить приложение» в меню браузера.',
       'toast.installManual': 'Выберите «Установить приложение» или «На главный экран» в меню браузера.',
       'toast.copied': 'Скопировано. Отправь друзьям!',
@@ -136,15 +269,60 @@
       'k.time': 'Время вышло',
       'k.close': 'Совсем немного не хватило',
       'k.fail': 'Разрез неточный',
-      'g.slice.desc': 'Раздели фигуру ровно пополам. 49–51% это PERFECT.'
+      'g.slice.desc': 'Раздели фигуру ровно пополам. 49–51% это PERFECT.',
+
+      'g.pulse.desc': 'Один тап. Попадай в розовую зону и собирай комбо.',
+      'np.tagline': 'Один тап. Один шанс. Чистый рефлекс.',
+      'np.rule1': 'Неоновая точка вращается по кольцу — жми, когда она в розовой зоне.',
+      'np.rule2': 'Каждое попадание меняет направление, ускоряет точку и сужает зону.',
+      'np.rule3': 'Белая линия даёт PERFECT и множитель комбо!',
+      'np.combo': 'Комбо',
+      'np.maxCombo': 'Макс комбо',
+      'np.scoreLbl': 'очков набрано',
+      'np.tapStart': 'НАЖМИ ЧТОБЫ НАЧАТЬ',
+      'np.perfect': 'PERFECT!',
+      'np.comboPop': 'КОМБО x{x}',
+      'np.shareText': 'Я набрал {n} очков в Neon Pulse (рекорд: {best})! Попробуй побить!',
+
+      'a.focus.desc': 'Офлайн таймер фокусировки (Pomodoro) на 25 минут.',
+      'app.focus.badge': 'Таймер фокуса',
+      'app.focus.sub': 'Офлайн Pomodoro для учёбы и работы',
+      'app.focus.work': 'Фокус',
+      'app.focus.break': 'Перерыв',
+      'app.focus.start': 'Старт',
+      'app.focus.pause': 'Пауза',
+      'app.focus.reset': 'Сброс',
+
+      'book.read': 'Читать',
+      'book.dlShort': 'Скачать',
+      'book.download': 'Скачать (.txt)',
+      'book.downloaded': 'Книга скачана!',
+      'b.flow.title': 'Искусство Потока и Фокуса',
+      'b.flow.author': 'Неоновая Библиотека',
+      'b.flow.desc': 'Короткая практическая книга о концентрации, реакции и ясности ума.',
+      'b.flow.chapters': [
+        'Глава 1: Что такое состояние Потока?\nКогда вы полностью погружены в задачу, время исчезает. Секрет в балансе сложности — как в Neon Slice и Neon Pulse, где темп растёт шаг за шагом.',
+        'Глава 2: 25 минут глубокого фокуса\nОтключите уведомления, запустите Neon Focus на 25 минут и доведите дело до конца. Короткий 5-минутный перерыв перезагружает внимание.',
+        'Глава 3: Сила маленьких серий\nПостоянство побеждает рывки. Улучшение на 1% каждый день даёт огромный результат через год.'
+      ],
+      'b.reflex.title': 'Секреты Реакции и Точности',
+      'b.reflex.author': 'Гид Arcade Pro',
+      'b.reflex.desc': 'Как ставить рекорды в разрезах 50/50 и ритмичных тапах.',
+      'b.reflex.chapters': [
+        'Глава 1: Синхронизация взгляда и пальца\nВ Neon Pulse не гоняйтесь глазами за точкой — смотрите на центр розовой зоны и жмите в момент входа.',
+        'Глава 2: Чувство центра\nВ Neon Slice ведите линию через геометрический центр фигуры, ориентируясь на симметрию сторон.',
+        'Глава 3: Тренируйтесь офлайн\nУстановите приложение на главный экран и играйте без интернета без ограничений!'
+      ]
     },
     en: {
-      'hub.tagline': 'Fast, precise, neon games',
+      'hub.tagline': 'Fast, crisp neon Play Market',
       'hub.soonTitle': 'Next game coming soon',
       'hub.soonDesc': 'New games will be added here',
       'best': 'Best',
       'btn.install': 'Install app',
+      'btn.installShort': 'Download',
       'btn.hub': 'All games',
+      'btn.store': 'Back to store',
       'btn.play': 'Play',
       'btn.restart': 'Try again',
       'btn.share': 'Challenge friends',
@@ -152,6 +330,46 @@
       'btn.resume': 'Resume',
       'btn.ios': 'Got it',
       'btn.ok': 'OK',
+
+      'presence.total': '{n} online',
+      'presence.inGame': '{n} playing · {total} total',
+      'presence.offline': 'Offline',
+      'presence.liveWord': 'online',
+
+      'demo.badgeLeft': '1x free demo',
+      'demo.badgeUsed': 'Demo used',
+      'demo.badgeShort': '1x Demo',
+      'demo.needInstallShort': 'Install needed',
+      'demo.endedTitle': '1-time free demo ended',
+      'demo.endedDesc': 'Only 1 demo run is allowed per game in the browser. Install the app for unlimited offline play.',
+      'demo.oneTimeInfo': '1 free demo play in browser. Install app to unlock unlimited plays.',
+      'demo.btnInstallNow': 'Download / Install',
+
+      'tab.games': 'Games',
+      'tab.apps': 'Apps',
+      'tab.books': 'Books',
+      'store.search': 'Search games, apps or books...',
+      'store.pwaTitle': 'Offline + Unlimited',
+      'store.pwaDesc': '1x demo per game in browser. Install the app to unlock unlimited offline play!',
+      'store.featured': 'Editor\'s Choice',
+      'store.gamesAll': 'All games',
+      'store.appsAll': 'PWA Apps',
+      'store.booksAll': 'Neon Books',
+      'store.items': 'items',
+      'store.empty': 'Nothing found',
+      'store.unlocked': 'Installed ✓',
+      'store.open': 'Open',
+      'store.rating': 'Rating',
+      'store.size': 'Size',
+      'store.offline': 'Offline',
+      'store.appsAddTitle': 'Add your own PWA apps easily',
+      'store.appsAddDesc': 'Add an entry to APPS in games.js and it automatically appears here in the store.',
+      'cat.precision': 'Precision',
+      'cat.reflex': 'Reflex',
+      'cat.productivity': 'Utility',
+      'cat.selfdev': 'Growth',
+      'cat.guide': 'Guide',
+
       'hud.acc': 'Accuracy',
       'hud.streak': 'Streak',
       'hud.lvlPre': 'Lv ',
@@ -172,9 +390,11 @@
       'ios.s1': 'Tap the <b>Share</b> button at the bottom of Safari',
       'ios.s2': 'Choose <b>Add to Home Screen</b> from the list',
       'ios.s3': 'Tap <b>Add</b> at the top',
+      'manual.title': 'Install the App',
+      'manual.desc': 'Open your browser menu (⋮) and choose "Install app" or "Add to Home screen" to play offline anytime.',
       'inst.title': 'Installed!',
-      'inst.textGame': 'Now open it from the icon on your home screen: full screen and works offline. All games are here too.',
-      'inst.textHub': 'Now open it from the icon on your home screen: full screen and works offline.',
+      'inst.textGame': 'Open it from your home screen icon: full screen, unlimited, and works offline.',
+      'inst.textHub': 'Open it from your home screen icon: full screen, unlimited, and works offline.',
       'toast.installFail': 'Could not install. Choose "Install app" from your browser menu.',
       'toast.installManual': 'Choose "Install app" or "Add to Home screen" from your browser menu.',
       'toast.copied': 'Copied. Send it to your friends!',
@@ -200,7 +420,50 @@
       'k.time': 'Time is up',
       'k.close': 'Just a bit short',
       'k.fail': 'Not an exact cut',
-      'g.slice.desc': 'Split the shape exactly in two. 49–51% is PERFECT.'
+      'g.slice.desc': 'Split the shape exactly in two. 49–51% is PERFECT.',
+
+      'g.pulse.desc': 'One tap. Hit the magenta zone and build huge combos.',
+      'np.tagline': 'One tap. One chance. Pure reflex.',
+      'np.rule1': 'A neon dot orbits the ring — tap when it enters the magenta zone.',
+      'np.rule2': 'Every hit flips direction, speeds up, and shrinks the target zone.',
+      'np.rule3': 'Hit the white center for PERFECT and combo multipliers!',
+      'np.combo': 'Combo',
+      'np.maxCombo': 'Max combo',
+      'np.scoreLbl': 'points scored',
+      'np.tapStart': 'TAP TO START',
+      'np.perfect': 'PERFECT!',
+      'np.comboPop': 'COMBO x{x}',
+      'np.shareText': 'I scored {n} in Neon Pulse (best: {best})! Can you beat me?',
+
+      'a.focus.desc': '25-minute offline Pomodoro focus timer.',
+      'app.focus.badge': 'Focus Timer',
+      'app.focus.sub': 'Offline Pomodoro for study and deep work',
+      'app.focus.work': 'Focus',
+      'app.focus.break': 'Break',
+      'app.focus.start': 'Start',
+      'app.focus.pause': 'Pause',
+      'app.focus.reset': 'Reset',
+
+      'book.read': 'Read',
+      'book.dlShort': 'Download',
+      'book.download': 'Download (.txt)',
+      'book.downloaded': 'Book downloaded!',
+      'b.flow.title': 'The Art of Flow & Focus',
+      'b.flow.author': 'Neon Library',
+      'b.flow.desc': 'A short practical mini-book on focus, sharp reflexes, and mental clarity.',
+      'b.flow.chapters': [
+        'Chapter 1: What is Flow?\nWhen you are fully immersed in a challenge, time disappears. The secret is matching skill with rising difficulty — just like Neon Slice and Neon Pulse.',
+        'Chapter 2: 25 Minutes of Deep Work\nSilence distractions, set Neon Focus to 25 minutes, and finish one meaningful task. A 5-minute break recharges your mind.',
+        'Chapter 3: The Power of Streaks\nSmall daily wins compound into mastery. Keep your streak alive.'
+      ],
+      'b.reflex.title': 'Secrets of Reflex & Precision',
+      'b.reflex.author': 'Arcade Pro Guide',
+      'b.reflex.desc': 'Tips for hitting 50/50 slices and high-speed Neon Pulse combos.',
+      'b.reflex.chapters': [
+        'Chapter 1: Eye-Thumb Sync\nIn Neon Pulse, anchor your eyes on the magenta zone instead of chasing the dot. Let it come to you.',
+        'Chapter 2: Center of Mass\nIn Neon Slice, aim through the geometric center of rotating polygons rather than their vertices.',
+        'Chapter 3: Train Offline\nInstall the app to your home screen to practice anytime with zero lag and no internet needed.'
+      ]
     }
   };
 
@@ -222,7 +485,9 @@
     var s = (DICT[lang] && DICT[lang][key]);
     if (s == null) s = DICT.uz[key];
     if (s == null) return key;
-    if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
+    if (typeof s === 'string' && vars) {
+      s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
+    }
     return s;
   }
 
@@ -233,6 +498,8 @@
     for (i = 0; i < n.length; i++) n[i].textContent = t(n[i].getAttribute('data-i18n'));
     n = root.querySelectorAll('[data-i18n-html]');
     for (i = 0; i < n.length; i++) n[i].innerHTML = t(n[i].getAttribute('data-i18n-html'));
+    n = root.querySelectorAll('[data-i18n-placeholder]');
+    for (i = 0; i < n.length; i++) n[i].setAttribute('placeholder', t(n[i].getAttribute('data-i18n-placeholder')));
     document.documentElement.lang = lang;
     var btns = document.querySelectorAll('[data-lang]');
     for (i = 0; i < btns.length; i++) {

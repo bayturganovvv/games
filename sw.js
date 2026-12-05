@@ -1,9 +1,7 @@
-/* Games — service worker
-   Strategiya: keshdan darrov beradi (oflayn ishlaydi), orqada yangilab qo'yadi.
-   O'yin fayllari games.js dan o'qiladi: yangi o'yin qo'shsangiz bu faylga tegmaysiz. */
+/* Games Store — Service Worker (Oflayn PWA kesh) */
 importScripts('./games.js');
 
-const CACHE = 'games-v2';
+const CACHE = 'games-v3';
 const CORE = [
   './',
   './index.html',
@@ -15,17 +13,25 @@ const CORE = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './assets/tailwind.css',
+  './assets/bg3d.js',
+  './assets/presence.js',
+  './assets/demo-gate.js'
 ];
-const GAME_FILES = [];
+
+const EXTRA_FILES = [];
 (typeof GAMES !== 'undefined' ? GAMES : []).forEach((g) => {
-  (g.files || []).forEach((f) => GAME_FILES.push('./games/' + g.id + '/' + f));
+  (g.files || []).forEach((f) => EXTRA_FILES.push('./games/' + g.id + '/' + f));
+});
+(typeof APPS !== 'undefined' ? APPS : []).forEach((a) => {
+  (a.files || []).forEach((f) => EXTRA_FILES.push('./apps/' + a.id + '/' + f));
 });
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(CORE.concat(GAME_FILES)))
+      .then((cache) => cache.addAll(CORE.concat(EXTRA_FILES)))
       .then(() => self.skipWaiting())
   );
 });

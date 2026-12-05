@@ -1,10 +1,8 @@
-/* Neon Slice 50/50 — butun o'yin shu faylda. Tashqi kutubxona va audio fayl yo'q. */
+/* Neon Slice 50/50 — o'yin + 3D fon + jonli onlayn + 1-martalik demo himoyasi */
 (() => {
 'use strict';
 
-/* ======================================================================
-   Yordamchilar
-   ====================================================================== */
+const GAME_ID = 'slice';
 const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -17,14 +15,15 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* private mode */ } }
 };
 
-const isStandalone = () =>
+const isStandalone = () => window.DemoGate ? window.DemoGate.isStandalone() : (
   (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-  window.navigator.standalone === true;
+  window.navigator.standalone === true
+);
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 /* ======================================================================
-   Audio: hammasi Web Audio API bilan sintez qilinadi (offline)
+   Audio: Web Audio API bilan sintez qilinadi (offline)
    ====================================================================== */
 const sfx = (() => {
   let ac = null, master = null, noiseBuf = null;
@@ -92,18 +91,15 @@ const sfx = (() => {
 
   return {
     unlock, setMuted, isMuted,
-    slice() {            // lazer shiviri
-      noise(0.24, 0.55, 'bandpass', 700, 7500, 4, 0);
-      tone('sine', 2400, 520, 0.2, 0.18, 0);
-    },
-    shatter() {          // shisha sinishi
+    slice() { noise(0.24, 0.55, 'bandpass', 700, 7500, 4, 0); tone('sine', 2400, 520, 0.2, 0.18, 0); },
+    shatter() {
       for (let i = 0; i < 10; i++) {
         const f = rand(2600, 9000);
         tone('triangle', f, f * rand(0.5, 0.8), rand(0.12, 0.34), rand(0.04, 0.09), rand(0, 0.14));
       }
       noise(0.3, 0.22, 'highpass', 6000, 3500, 0.7, 0.02);
     },
-    ping(n) {            // C major pentatonic: seriya oshgan sari balandlashadi
+    ping(n) {
       const idx = Math.max(0, n - 1);
       const semi = PENTA[idx % 5] + 12 * (1 + Math.min(Math.floor(idx / 5), 2));
       const f = 261.63 * Math.pow(2, semi / 12);
@@ -111,26 +107,20 @@ const sfx = (() => {
       tone('triangle', f * 2, f * 2, 0.35, 0.08, 0.02, 0.005);
       tone('sine', f, f, 0.5, 0.12, 0.2, 0.005);
     },
-    bass() {             // PERFECT: sub-bass urilishi
+    bass() {
       tone('sine', 150, 36, 0.75, 0.95, 0, 0.006);
       tone('triangle', 300, 72, 0.5, 0.22, 0, 0.006);
       noise(0.12, 0.35, 'lowpass', 400, 80, 0.7, 0);
     },
-    fail() {
-      tone('sawtooth', 230, 52, 0.6, 0.28, 0, 0.01);
-      tone('sine', 110, 40, 0.5, 0.5, 0, 0.01);
-    },
-    boom() {
-      noise(0.55, 0.7, 'lowpass', 900, 60, 0.7, 0);
-      tone('sine', 120, 30, 0.6, 0.8, 0, 0.005);
-    },
+    fail() { tone('sawtooth', 230, 52, 0.6, 0.28, 0, 0.01); tone('sine', 110, 40, 0.5, 0.5, 0, 0.01); },
+    boom() { noise(0.55, 0.7, 'lowpass', 900, 60, 0.7, 0); tone('sine', 120, 30, 0.6, 0.8, 0, 0.005); },
     miss() { tone('sine', 300, 180, 0.12, 0.12, 0, 0.004); },
     tick() { tone('sine', 1300, 1300, 0.035, 0.1, 0, 0.002); }
   };
 })();
 
 /* ======================================================================
-   Geometriya (qavariq ko'pburchaklarni to'g'ri chiziq bilan kesish)
+   Geometriya
    ====================================================================== */
 function polyInfo(p) {
   let a = 0, cx = 0, cy = 0;
@@ -202,14 +192,17 @@ const ctx = canvas.getContext('2d');
 const body = document.body;
 const el = {
   menu: $('menu'), over: $('over'), pause: $('pause'),
-  installProg: $('installProg'), iosGuide: $('iosGuide'), installed: $('installed'),
+  installProg: $('installProg'), iosGuide: $('iosGuide'), manualGuide: $('manualGuide'), installed: $('installed'),
   hudStreak: $('hudStreak'), hudLevel: $('hudLevel'), hudAcc: $('hudAcc'), hudBest: $('hudBest'), hudTol: $('hudTol'),
   callout: $('callout'), cMain: $('cMain'), cSub: $('cSub'), flash: $('flash'), toast: $('toast'),
-  menuBest: $('menuBest'), overScore: $('overScore'), overBest: $('overBest'), overAcc: $('overAcc'),
-  overPerfect: $('overPerfect'), overKicker: $('overKicker'),
+  menuBest: $('menuBest'), menuDemoBadge: $('menuDemoBadge'), menuLockedBox: $('menuLockedBox'),
+  overScore: $('overScore'), overBest: $('overBest'), overAcc: $('overAcc'),
+  overPerfect: $('overPerfect'), overKicker: $('overKicker'), overLockedBox: $('overLockedBox'),
   barFill: $('barFill'), barTitle: $('barTitle'),
-  btnPlay: $('btnPlay'), btnInstall: $('btnInstall'), btnRestart: $('btnRestart'), btnShare: $('btnShare'),
-  btnMenu: $('btnMenu'), btnResume: $('btnResume'), btnIosOk: $('btnIosOk'), btnInstalledOk: $('btnInstalledOk'),
+  btnPlay: $('btnPlay'), btnInstall: $('btnInstall'), btnMenuInstallBig: $('btnMenuInstallBig'),
+  btnRestart: $('btnRestart'), btnOverInstallBig: $('btnOverInstallBig'), btnOverHub: $('btnOverHub'),
+  btnShare: $('btnShare'), btnMenu: $('btnMenu'), btnResume: $('btnResume'),
+  btnIosOk: $('btnIosOk'), btnManualOk: $('btnManualOk'), btnInstalledOk: $('btnInstalledOk'),
   stage: $('stage'), card3d: $('card3d')
 };
 
@@ -221,7 +214,7 @@ let W = 360, H = 640, DPR = 1;
 const MIN_SWIPE = 28;
 const BOMB_R = 15;
 
-let state = 'menu';            // menu | play | resolve | over
+let state = 'menu';
 let paused = false;
 let shape = null;
 let bombs = [];
@@ -253,7 +246,6 @@ function levelParams(L) {
   };
 }
 
-/* ---------- ekran o'lchami ---------- */
 function resize() {
   const app = $('app');
   const r = app.getBoundingClientRect();
@@ -291,7 +283,7 @@ function updateHUD(pulse) {
 function showCallout(main, sub, cls) {
   el.cMain.textContent = main;
   el.cSub.textContent = sub || '';
-  el.callout.className = 'callout ' + cls;
+  el.callout.className = 'callout z-[6] ' + cls;
   void el.callout.offsetWidth;
   el.callout.classList.add('pop');
 }
@@ -306,6 +298,52 @@ function toast(msg) {
 function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignore */ } }
 
 /* ======================================================================
+   1-Martalik Demo UI Yangilash
+   ====================================================================== */
+function refreshDemoGateUI() {
+  const canPlay = window.DemoGate ? window.DemoGate.canPlay(GAME_ID) : true;
+  const standalone = isStandalone();
+
+  // Menu
+  if (standalone) {
+    el.menuDemoBadge.hidden = true;
+    el.menuLockedBox.hidden = true;
+    el.btnPlay.hidden = false;
+    el.btnMenuInstallBig.hidden = true;
+    el.btnInstall.hidden = true;
+  } else if (canPlay) {
+    el.menuDemoBadge.hidden = false;
+    el.menuDemoBadge.textContent = T('demo.badgeLeft');
+    el.menuLockedBox.hidden = true;
+    el.btnPlay.hidden = false;
+    el.btnMenuInstallBig.hidden = true;
+    el.btnInstall.hidden = false;
+  } else {
+    el.menuDemoBadge.hidden = false;
+    el.menuDemoBadge.textContent = T('demo.badgeUsed');
+    el.menuLockedBox.hidden = false;
+    el.btnPlay.hidden = true;
+    el.btnMenuInstallBig.hidden = false;
+    el.btnInstall.hidden = true;
+  }
+
+  // Game Over
+  if (standalone || canPlay) {
+    el.overLockedBox.hidden = true;
+    el.btnRestart.hidden = false;
+    el.btnOverInstallBig.hidden = true;
+    el.btnMenu.hidden = false;
+    el.btnOverHub.hidden = true;
+  } else {
+    el.overLockedBox.hidden = false;
+    el.btnRestart.hidden = true;
+    el.btnOverInstallBig.hidden = false;
+    el.btnMenu.hidden = true;
+    el.btnOverHub.hidden = false;
+  }
+}
+
+/* ======================================================================
    Shakl yaratish va yangilash
    ====================================================================== */
 function spawnShape() {
@@ -314,9 +352,10 @@ function spawnShape() {
   let idx;
   do { idx = (Math.random() * SHAPES.length) | 0; } while (idx === lastShape && SHAPES.length > 1);
   lastShape = idx;
+  const hue = HUES[(streak + ((Math.random() * 3) | 0)) % HUES.length];
+  if (window.BG3D) window.BG3D.setTheme(hue, 320);
   shape = {
-    local: SHAPES[idx], P, L,
-    hue: HUES[(streak + ((Math.random() * 3) | 0)) % HUES.length],
+    local: SHAPES[idx], P, L, hue,
     phX: rand(0, TAU), phY: rand(0, TAU),
     rot: rand(0, TAU), rotDir: Math.random() < 0.5 ? -1 : 1,
     speedMul: 1, speedTarget: 1, surgeIn: rand(1.2, 2.6), surgeLeft: 0,
@@ -448,7 +487,7 @@ function fireCut(x0, y0, x1, y1) {
   const total = iA.area + iB.area;
   if (total <= 0 || iA.area < total * 0.004 || iB.area < total * 0.004) { missFeedback(); return; }
 
-  const pa = Math.round(iA.area / total * 1000) / 10;      // 1 xona aniqlikda
+  const pa = Math.round(iA.area / total * 1000) / 10;
   const pb = Math.round((100 - pa) * 10) / 10;
   const small = Math.min(pa, pb);
   const la = pa.toFixed(1), lb = pb.toFixed(1);
@@ -465,7 +504,6 @@ function fireCut(x0, y0, x1, y1) {
   else if (small >= req - 1e-9) outcome = small >= 49.0 - 1e-9 ? 'perfect' : 'good';
   else outcome = 'fail';
 
-  // Kesilgan chiziq bo'ylab uchqunlar
   const ends = [];
   for (const v of A) {
     if (Math.abs((v.x - li.p0.x) * li.n.x + (v.y - li.p0.y) * li.n.y) < 1e-3) ends.push(v);
@@ -498,6 +536,7 @@ function fireCut(x0, y0, x1, y1) {
     }
     sfx.boom(); sfx.fail();
     shake = 16; vibrate(90);
+    if (window.BG3D) window.BG3D.pulse(0, 0.9);
     showCallout(T('c.bomb'), T('c.bombSub'), 'fail');
     pending = { t: 1.05, fn: () => endGame(T('k.bomb')) };
     return;
@@ -506,6 +545,7 @@ function fireCut(x0, y0, x1, y1) {
   if (outcome === 'fail') {
     sfx.shatter(); sfx.fail();
     shake = 11; vibrate(70);
+    if (window.BG3D) window.BG3D.pulse(350, 0.7);
     const close = (req - small) <= 3.0;
     showCallout(T(close ? 'c.close' : 'c.fail', { p: small.toFixed(1) }),
       T('c.req', { p: req.toFixed(1) }), close ? 'close' : 'fail');
@@ -513,7 +553,6 @@ function fireCut(x0, y0, x1, y1) {
     return;
   }
 
-  // Muvaffaqiyatli kesish
   streak += 1;
   const acc = 100 - (50 - small) * 2;
   accSum += acc; accCount += 1;
@@ -527,9 +566,11 @@ function fireCut(x0, y0, x1, y1) {
     shake = 15;
     rainbowBurst((e1.x + e2.x) / 2, (e1.y + e2.y) / 2, 140);
     doFlash(); vibrate([30, 40, 30]);
+    if (window.BG3D) window.BG3D.pulse(s.hue, 1.0);
     showCallout(T('c.perfect'), la + ' | ' + lb, 'perfect');
   } else {
     shake = 6; vibrate(15);
+    if (window.BG3D) window.BG3D.pulse(s.hue, 0.55);
     const words = [T('c.w1'), T('c.w2'), T('c.w3')];
     showCallout(words[(streak - 1) % words.length], la + ' | ' + lb, 'good');
   }
@@ -555,13 +596,19 @@ function failTimeout() {
    O'yinni boshlash va tugatish
    ====================================================================== */
 function showOnly(name) {
-  ['menu', 'over', 'pause', 'installProg', 'iosGuide', 'installed'].forEach((k) => {
+  ['menu', 'over', 'pause', 'installProg', 'installed'].forEach((k) => {
     if (k !== name) el[k].classList.remove('show');
   });
   if (name) el[name].classList.add('show');
 }
 
 function startGame() {
+  if (window.DemoGate && !window.DemoGate.canPlay(GAME_ID)) {
+    refreshDemoGateUI();
+    triggerInstallFlow();
+    return;
+  }
+  if (window.DemoGate) window.DemoGate.consumeDemo(GAME_ID);
   sfx.unlock();
   requestWake();
   tryLockOrientation();
@@ -571,7 +618,7 @@ function startGame() {
   chunks = []; particles = []; bombs = []; laser = null; pending = null; shape = null;
   hitStop = 0; slowT = 0; shake = 0; paused = false;
   swipe.id = null; swipe.active = false;
-  el.callout.className = 'callout';
+  el.callout.className = 'callout z-[6]';
   showOnly(null);
   body.classList.add('playing');
   updateHUD(false);
@@ -590,6 +637,7 @@ function endGame(kicker) {
   el.overBest.textContent = best;
   el.overAcc.textContent = accuracyText();
   el.overPerfect.textContent = perfects;
+  refreshDemoGateUI();
   showOnly('over');
 }
 
@@ -598,6 +646,7 @@ function goMenu() {
   pending = null; shape = null; bombs = []; chunks = []; particles = [];
   body.classList.remove('playing');
   el.menuBest.textContent = best;
+  refreshDemoGateUI();
   showOnly('menu');
 }
 
@@ -644,7 +693,7 @@ function update(rdt) {
 }
 
 /* ======================================================================
-   Chizish
+   Chizish (shaffof fon — 3D animatsiya orqadan ko'rinadi)
    ====================================================================== */
 function pathPoly(pts, ox, oy) {
   ctx.beginPath();
@@ -658,15 +707,16 @@ function render() {
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
   ctx.shadowBlur = 0;
-  ctx.fillStyle = '#07070D';
-  ctx.fillRect(0, 0, W, H);
+  ctx.clearRect(0, 0, W, H);
 
-  const hue = shape ? shape.hue : 260;
-  const g = ctx.createRadialGradient(W / 2, H * 0.5, 0, W / 2, H * 0.5, Math.max(W, H) * 0.7);
-  g.addColorStop(0, 'hsla(' + hue + ',100%,50%,0.10)');
-  g.addColorStop(1, 'rgba(7,7,13,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+  if (state === 'play' || state === 'resolve') {
+    const hue = shape ? shape.hue : 260;
+    const g = ctx.createRadialGradient(W / 2, H * 0.5, 0, W / 2, H * 0.5, Math.max(W, H) * 0.65);
+    g.addColorStop(0, 'hsla(' + hue + ',100%,50%,0.12)');
+    g.addColorStop(1, 'rgba(7,7,13,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
 
   ctx.save();
   if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
@@ -686,8 +736,8 @@ function drawShape() {
   const v = worldVerts(s);
   pathPoly(v, 0, 0);
   const gr = ctx.createLinearGradient(s.x - s.R, s.y - s.R, s.x + s.R, s.y + s.R);
-  gr.addColorStop(0, 'hsla(' + s.hue + ',100%,60%,0.30)');
-  gr.addColorStop(1, 'hsla(' + ((s.hue + 50) % 360) + ',100%,55%,0.10)');
+  gr.addColorStop(0, 'hsla(' + s.hue + ',100%,60%,0.34)');
+  gr.addColorStop(1, 'hsla(' + ((s.hue + 50) % 360) + ',100%,55%,0.12)');
   ctx.fillStyle = gr;
   ctx.fill();
   ctx.lineJoin = 'round';
@@ -818,7 +868,7 @@ function drawTimerBar() {
   if (state !== 'play' || !shape) return;
   const r = clamp(shape.timeLeft / shape.timeMax, 0, 1);
   const wMax = W * 0.72;
-  const y = H - 20;
+  const y = H - 24;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineWidth = 4;
@@ -833,7 +883,7 @@ function drawTimerBar() {
 }
 
 /* ======================================================================
-   Kiritish: faqat BITTA asosiy barmoq (isPrimary) hisobga olinadi
+   Kiritish
    ====================================================================== */
 function toLocal(e) {
   const r = canvas.getBoundingClientRect();
@@ -843,7 +893,7 @@ function cancelSwipe() { swipe.id = null; swipe.active = false; }
 
 canvas.addEventListener('pointerdown', (e) => {
   sfx.unlock();
-  if (!e.isPrimary) return;                                  // qolgan barmoqlar butunlay e'tiborsiz
+  if (!e.isPrimary) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (state !== 'play' || paused) return;
   const p = toLocal(e);
@@ -876,21 +926,18 @@ canvas.addEventListener('pointerup', (e) => {
 canvas.addEventListener('pointercancel', (e) => { if (e.pointerId === swipe.id) cancelSwipe(); });
 canvas.addEventListener('lostpointercapture', (e) => { if (e.pointerId === swipe.id) cancelSwipe(); });
 
-/* Brauzer standart harakatlarini o'chirish (zoom, scroll, kontekst menyu) */
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) =>
   document.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
-/* MUHIM: menyu/tugmalar ustida touchmove'ni bloklamaymiz. Aks holda barmoq 1-2 px siljisa
-   brauzer "click"ni bekor qiladi va tugma bosilmay qoladi. Aylanishni CSS (touch-action) boshqaradi. */
 document.addEventListener('touchmove', (e) => {
-  if (e.target && e.target.closest && e.target.closest('.screen')) return;
+  if (e.target && e.target.closest && e.target.closest('.screen, dialog')) return;
   e.preventDefault();
 }, { passive: false });
 document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 
 /* ======================================================================
-   Ekran uyg'oq turishi (Wake Lock), yo'nalish, pauza
+   Wake Lock & Pauza
    ====================================================================== */
 let wakeLock = null;
 async function requestWake() {
@@ -926,14 +973,15 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => { cancelSwipe(); pauseGame(); });
 
 /* ======================================================================
-   Menyu, tugmalar
+   Menyu & Tugmalar
    ====================================================================== */
 let lastUi = 0;
 function onTap(node, fn) {
+  if (!node) return;
   let down = null, doneAt = -1e9;
   const fire = () => {
     const now = performance.now();
-    if (now - lastUi < 250) return;          // ko'p barmoq bilan bosib yuborishdan himoya
+    if (now - lastUi < 220) return;
     lastUi = now;
     fn();
   };
@@ -943,15 +991,13 @@ function onTap(node, fn) {
     if (!down || !e.isPrimary) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     down = null;
-    if (moved > 28) return;                  // bu bosish emas, sudrash
+    if (moved > 28) return;
     doneAt = performance.now();
-    fire();                                  // darrov ishlaydi, "click"ni kutmaydi
-  });
-  node.addEventListener('click', () => {      // klaviatura / eski brauzerlar uchun zaxira
-    if (performance.now() - doneAt < 700) return;
     fire();
   });
+  node.addEventListener('click', () => { if (performance.now() - doneAt < 700) return; fire(); });
 }
+
 function applyMuteClass() { body.classList.toggle('muted', sfx.isMuted()); }
 document.querySelectorAll('[data-sound]').forEach((b) => {
   b.addEventListener('click', () => { sfx.unlock(); sfx.setMuted(!sfx.isMuted()); applyMuteClass(); });
@@ -962,14 +1008,35 @@ document.querySelectorAll('[data-lang]').forEach((b) => {
   onTap(b, () => I18N.set(b.getAttribute('data-lang')));
 });
 I18N.apply();
-I18N.onChange(() => { updateHUD(false); if (state === 'over') el.overKicker.textContent = T('over.kicker'); });
+I18N.onChange(() => {
+  updateHUD(false);
+  if (state === 'over') el.overKicker.textContent = T('over.kicker');
+  refreshDemoGateUI();
+  if (window.Presence && lastPresenceSnap) renderPresence(lastPresenceSnap);
+});
+
 onTap(el.btnPlay, startGame);
 onTap(el.btnRestart, startGame);
 onTap(el.btnMenu, goMenu);
 onTap(el.btnResume, resumeGame);
-onTap(el.btnIosOk, () => showOnly('menu'));
+onTap(el.btnIosOk, () => el.iosGuide.close());
+onTap(el.btnManualOk, () => el.manualGuide.close());
 onTap(el.btnInstalledOk, () => showOnly(state === 'over' ? 'over' : 'menu'));
 onTap(el.btnShare, shareScore);
+
+// Light-dismiss fallback for Safari on <dialog closedby="any">
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  [el.iosGuide, el.manualGuide].forEach((dlg) => {
+    if (!dlg) return;
+    const outside = (e) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOut = false;
+    dlg.addEventListener('pointerdown', (e) => { pressedOut = outside(e); });
+    dlg.addEventListener('pointerup', (e) => { if (pressedOut && outside(e)) dlg.close(); });
+  });
+}
 
 async function shareScore() {
   const url = location.href.split('#')[0].split('?')[0];
@@ -984,16 +1051,8 @@ async function shareScore() {
       toast(T('toast.copied'));
       return;
     }
-  } catch (e) { /* fallback below */ }
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = full; ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    toast(ok ? T('toast.copied') : T('toast.copyFail'));
-  } catch (e) { toast(T('toast.copyFail')); }
+  } catch (e) { /* fallback */ }
+  toast(T('toast.copyFail'));
 }
 
 /* 3D tilt (menyudagi karta) */
@@ -1009,24 +1068,46 @@ el.stage.addEventListener('pointermove', tilt);
 ['pointerleave', 'pointerup', 'pointercancel'].forEach((n) => el.stage.addEventListener(n, untilt));
 
 /* ======================================================================
+   Jonli Onlayn (Yashil indikator)
+   ====================================================================== */
+let lastPresenceSnap = null;
+function renderPresence(snap) {
+  lastPresenceSnap = snap;
+  document.querySelectorAll('[data-online-pill]').forEach((pill) => {
+    const txt = pill.querySelector('[data-online-text]');
+    if (!snap.online) {
+      pill.classList.add('is-offline');
+      if (txt) txt.textContent = T('presence.offline');
+    } else {
+      pill.classList.remove('is-offline');
+      if (txt) txt.textContent = T('presence.inGame', { n: snap.roomCount, total: snap.total });
+    }
+  });
+}
+if (window.Presence) {
+  const p = window.Presence.create({ room: GAME_ID });
+  p.subscribe(renderPresence);
+}
+
+/* ======================================================================
    O'rnatish (PWA)
    ====================================================================== */
 let deferredPrompt = null;
-function refreshInstallBtn() { el.btnInstall.hidden = isStandalone(); }
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  refreshInstallBtn();
+  refreshDemoGateUI();
 });
 window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
   el.installProg.classList.remove('show');
   showOnly('installed');
+  refreshDemoGateUI();
 });
 try {
   const mq = window.matchMedia('(display-mode: standalone)');
-  const onChange = () => { refreshInstallBtn(); if (isStandalone()) tryLockOrientation(); };
+  const onChange = () => { refreshDemoGateUI(); if (isStandalone()) tryLockOrientation(); };
   if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
 } catch (e) { /* ignore */ }
 
@@ -1046,7 +1127,7 @@ async function animateBar(ms) {
 async function runInstall() {
   const dp = deferredPrompt;
   showOnly('installProg');
-  await animateBar(1000);
+  await animateBar(900);
   el.installProg.classList.remove('show');
   if (state === 'over') el.over.classList.add('show'); else el.menu.classList.add('show');
   try {
@@ -1057,12 +1138,16 @@ async function runInstall() {
   }
   deferredPrompt = null;
 }
-onTap(el.btnInstall, () => {
+function triggerInstallFlow() {
   if (isStandalone()) return;
   if (deferredPrompt) runInstall();
-  else if (isIOS) showOnly('iosGuide');
+  else if (isIOS && el.iosGuide && el.iosGuide.showModal) el.iosGuide.showModal();
+  else if (el.manualGuide && el.manualGuide.showModal) el.manualGuide.showModal();
   else toast(T('toast.installManual'));
-});
+}
+onTap(el.btnInstall, triggerInstallFlow);
+onTap(el.btnMenuInstallBig, triggerInstallFlow);
+onTap(el.btnOverInstallBig, triggerInstallFlow);
 
 /* ======================================================================
    Asosiy sikl
@@ -1084,7 +1169,10 @@ function boot() {
   window.addEventListener('orientationchange', () => setTimeout(resize, 120));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
   el.menuBest.textContent = best;
-  refreshInstallBtn();
+  refreshDemoGateUI();
+  if (window.DemoGate) {
+    window.DemoGate.syncDemoUsed(GAME_ID).then((used) => { if (used) refreshDemoGateUI(); });
+  }
   if (isStandalone()) { body.classList.add('standalone'); tryLockOrientation(); }
   requestAnimationFrame(frame);
 

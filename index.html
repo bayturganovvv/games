@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Games</title>
-<meta name="description" content="Tez o'ynaladigan neon o'yinlar: bitta ilovada.">
+<title>Games — Neon Play Market</title>
+<meta name="description" content="Tez o'ynaladigan neon o'yinlar, foydali ilovalar va kitoblar — bitta PWA do'konida.">
 <meta name="theme-color" content="#07070D">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,38 +14,166 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./assets/tailwind.css">
 <link rel="stylesheet" href="./hub.css">
 </head>
-<body>
-<div id="app">
-  <canvas id="sparks" aria-hidden="true"></canvas>
+<body class="bg-[#07070D] text-[#EEF0FF] antialiased overflow-hidden select-none">
+<canvas id="bg3d" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
 
-  <main id="home">
-    <header class="brand">
-      <h1 class="wordmark" id="wordmark">Games</h1>
-      <p class="tag" id="tag" data-i18n="hub.tagline"></p>
-      <div class="lang" role="group" aria-label="Language">
+<div id="app" class="relative z-10 mx-auto w-full max-w-[560px] h-[100dvh] flex flex-col overflow-hidden">
+  <!-- Sticky Top Play Market Header -->
+  <header class="shrink-0 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 bg-[#07070D]/75 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF2E93] via-[#FF7A59] to-[#FFB02E] grid place-items-center shadow-[0_0_18px_rgba(255,46,147,0.45)] shrink-0">
+          <svg class="w-5 h-5 fill-[#07070D]" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.8v16.4c0 .7.8 1.1 1.4.8l13.7-8.2c.6-.3.6-1.2 0-1.6L6.4 3C5.8 2.7 5 3.1 5 3.8z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="wordmark" class="text-xl font-black tracking-tight leading-none bg-gradient-to-r from-[#FFB02E] via-[#FF7A59] to-[#FF2E93] bg-clip-text text-transparent">Games</h1>
+            <span class="online-pill" data-online-pill aria-live="polite">
+              <span class="online-dot"></span>
+              <span data-online-text>...</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-[#8E92B8] truncate mt-0.5" data-i18n="hub.tagline">Tez, aniq, neon Play Market</p>
+        </div>
+      </div>
+
+      <div class="lang shrink-0" role="group" aria-label="Language">
         <button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
       </div>
-    </header>
+    </div>
 
-    <section class="games" id="games" aria-label="O'yinlar"></section>
+    <!-- Search Input -->
+    <div class="mt-2.5 relative">
+      <svg class="w-4 h-4 text-[#8E92B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" autocomplete="off" class="w-full h-10 pl-10 pr-4 rounded-2xl bg-[#131325]/90 border border-indigo-400/20 text-sm text-[#EEF0FF] placeholder-[#8E92B8] focus:outline-none focus:border-cyan-400" data-i18n-placeholder="store.search" placeholder="O'yin, ilova yoki kitob qidirish...">
+    </div>
+  </header>
 
-    <footer class="foot">
-      <button id="btnInstall" class="btn ghost" hidden data-i18n="btn.install">Ilovani o'rnatish</button>
-    </footer>
+  <!-- Scrollable Store Viewport -->
+  <main id="storeScroll" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3 space-y-4 no-scrollbar">
+    <!-- Install Store CTA Banner (hidden when installed as standalone PWA) -->
+    <div id="installBanner" class="rounded-2xl border border-amber-400/35 bg-gradient-to-r from-amber-500/15 via-pink-500/12 to-cyan-500/15 p-3.5 backdrop-blur-md">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-xs font-black text-amber-300 uppercase tracking-wide" data-i18n="store.pwaTitle">Oflayn + Cheksiz</div>
+          <p class="text-xs text-slate-200 mt-0.5 leading-snug" data-i18n="store.pwaDesc">Brauzerda har o'yin 1x demo. Ilovani o'rnating — hammasi cheksiz ochiladi!</p>
+        </div>
+        <button type="button" id="btnInstall" class="shrink-0 px-3.5 py-2.5 rounded-xl font-black text-xs text-[#07070D] bg-gradient-to-r from-[#FFB02E] to-[#FF2E93] shadow-[0_0_18px_rgba(255,130,90,0.45)] active:scale-95 transition-transform" data-i18n="btn.installShort">O'rnatish</button>
+      </div>
+    </div>
+
+    <!-- Tab Panel 1: Games -->
+    <section id="panel-games" role="tabpanel" aria-labelledby="tab-games" class="space-y-4">
+      <div id="featuredSlot"></div>
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black uppercase tracking-wider text-slate-300" data-i18n="store.gamesAll">Barcha o'yinlar</h2>
+        <span id="gamesCount" class="text-xs font-bold text-[#8E92B8]"></span>
+      </div>
+      <div id="gamesList" class="space-y-3"></div>
+    </section>
+
+    <!-- Tab Panel 2: Apps -->
+    <section id="panel-apps" role="tabpanel" aria-labelledby="tab-apps" class="space-y-4" hidden>
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black uppercase tracking-wider text-slate-300" data-i18n="store.appsAll">PWA Ilovalar</h2>
+        <span id="appsCount" class="text-xs font-bold text-[#8E92B8]"></span>
+      </div>
+      <div id="appsList" class="space-y-3"></div>
+    </section>
+
+    <!-- Tab Panel 3: Books -->
+    <section id="panel-books" role="tabpanel" aria-labelledby="tab-books" class="space-y-4" hidden>
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black uppercase tracking-wider text-slate-300" data-i18n="store.booksAll">Neon Kitoblar</h2>
+        <span id="booksCount" class="text-xs font-bold text-[#8E92B8]"></span>
+      </div>
+      <div id="booksList" class="space-y-3"></div>
+    </section>
   </main>
 
-  <section id="installProg" class="screen">
-    <div class="panel">
+  <!-- Play Market Bottom Tab Bar (Thumb-friendly, safe-area padded) -->
+  <nav class="shrink-0 bg-[#0A0A16]/90 backdrop-blur-xl border-t border-white/10 px-3 pt-1.5 pb-[max(14px,calc(env(safe-area-inset-bottom)+10px))]" aria-label="Store sections">
+    <div id="storeTabs" role="tablist" aria-label="Bo'limlar" class="grid grid-cols-3 gap-1.5">
+      <button type="button" role="tab" id="tab-games" data-tab="games" aria-selected="true" class="store-tab">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M7 12h4M9 10v4"/><circle cx="16.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="14.5" cy="13" r=".8" fill="currentColor"/></svg>
+        <span data-i18n="tab.games">O'yinlar</span>
+      </button>
+      <button type="button" role="tab" id="tab-apps" data-tab="apps" aria-selected="false" class="store-tab">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span data-i18n="tab.apps">Ilovalar</span>
+      </button>
+      <button type="button" role="tab" id="tab-books" data-tab="books" aria-selected="false" class="store-tab">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span data-i18n="tab.books">Kitoblar</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Store Item Detail Modal -->
+  <dialog id="detailDialog" closedby="any" aria-labelledby="dlgTitle" class="neon-dialog">
+    <div class="rounded-3xl border border-indigo-400/30 bg-[#0D0D1C]/95 p-5 shadow-[0_0_50px_rgba(25,242,255,0.18)] backdrop-blur-xl flex flex-col gap-4 max-h-[84dvh] overflow-y-auto no-scrollbar">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="dlgIcon" class="w-16 h-16 rounded-2xl bg-[#07070D]/80 border border-white/10 grid place-items-center shrink-0"></div>
+          <div class="min-w-0">
+            <h2 id="dlgTitle" class="text-xl font-black leading-tight truncate"></h2>
+            <p id="dlgMeta" class="text-xs text-[#8E92B8] mt-1"></p>
+            <div id="dlgOnline" class="mt-1.5"></div>
+          </div>
+        </div>
+        <button type="button" id="dlgClose" class="w-9 h-9 rounded-xl bg-white/10 text-slate-200 font-black grid place-items-center shrink-0" aria-label="Close">✕</button>
+      </div>
+
+      <div id="dlgStats" class="grid grid-cols-3 gap-2 text-center"></div>
+      <div id="dlgTags" class="flex flex-wrap gap-1.5"></div>
+      <p id="dlgDesc" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div id="dlgDemoNote" hidden class="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-3 text-xs text-amber-200"></div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" id="dlgPrimary" class="w-full min-h-[54px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#19F2FF] to-[#8CFF3B] shadow-[0_0_24px_rgba(25,242,255,0.4)]"></button>
+        <button type="button" id="dlgInstall" hidden class="w-full min-h-[48px] rounded-2xl font-extrabold text-sm text-[#05060A] bg-gradient-to-r from-[#FFB02E] to-[#FF2E93]" data-i18n="demo.btnInstallNow">Yuklab olish / O'rnatish</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Book Reader Modal -->
+  <dialog id="bookDialog" closedby="any" aria-labelledby="bookDlgTitle" class="neon-dialog">
+    <div class="rounded-3xl border border-purple-400/35 bg-[#0D0D1C]/95 p-5 shadow-[0_0_50px_rgba(168,85,247,0.22)] backdrop-blur-xl flex flex-col gap-3 max-h-[86dvh]">
+      <div class="flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h2 id="bookDlgTitle" class="text-lg font-black leading-tight"></h2>
+          <p id="bookDlgAuthor" class="text-xs text-purple-300 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="bookFontDown" class="w-8 h-8 rounded-lg bg-white/10 text-xs font-black" aria-label="Smaller text">A-</button>
+          <button type="button" id="bookFontUp" class="w-8 h-8 rounded-lg bg-white/10 text-xs font-black" aria-label="Larger text">A+</button>
+          <button type="button" id="bookClose" class="w-8 h-8 rounded-lg bg-white/10 text-sm font-black" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div id="bookContent" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-4 pr-1 text-slate-200 leading-relaxed text-[15px]"></div>
+
+      <div class="shrink-0 grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+        <button type="button" id="bookDownload" class="min-h-[46px] rounded-xl font-extrabold text-sm bg-purple-500/20 border border-purple-400/45 text-purple-200" data-i18n="book.download">Yuklab olish (.txt)</button>
+        <button type="button" id="bookDone" class="min-h-[46px] rounded-xl font-extrabold text-sm bg-white/10 text-white" data-i18n="btn.ok">Yaxshi</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Install Progress / iOS / Manual / Installed -->
+  <section id="installProg" class="screen z-30">
+    <div class="panel small-panel">
       <h2 id="barTitle" data-i18n="bar.load">Engine yuklanmoqda...</h2>
       <div class="bar3d"><i id="barFill"></i></div>
     </div>
   </section>
 
-  <section id="iosGuide" class="screen">
-    <div class="panel">
-      <h2 data-i18n="ios.title">iPhone'ga o'rnatish</h2>
+  <dialog id="iosGuide" closedby="any" aria-labelledby="iosGuideTitle" class="neon-dialog">
+    <div class="panel small-panel">
+      <h2 id="iosGuideTitle" data-i18n="ios.title">iPhone'ga o'rnatish</h2>
       <ol class="steps">
         <li>
           <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
@@ -55,21 +183,33 @@
         <li data-i18n-html="ios.s3">Yuqoridagi <b>Add</b> tugmasini bosing</li>
       </ol>
       <div class="arrow-down" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v14M6 12l6 6 6-6"/></svg></div>
-      <button id="btnIosOk" class="btn primary" data-i18n="btn.ios">Tushundim</button>
+      <button type="button" id="btnIosOk" class="btn primary" data-i18n="btn.ios">Tushundim</button>
     </div>
-  </section>
+  </dialog>
 
-  <section id="installed" class="screen">
-    <div class="panel">
+  <dialog id="manualGuide" closedby="any" aria-labelledby="manualGuideTitle" class="neon-dialog">
+    <div class="panel small-panel">
+      <h2 id="manualGuideTitle" data-i18n="manual.title">Ilovani o'rnatish</h2>
+      <p data-i18n="manual.desc">Brauzer menyusidan «Ilovani o'rnatish» yoki «Bosh ekranga qo'shish» ni tanlang.</p>
+      <button type="button" id="btnManualOk" class="btn primary" data-i18n="btn.ios">Tushundim</button>
+    </div>
+  </dialog>
+
+  <section id="installed" class="screen z-30">
+    <div class="panel small-panel">
       <h2 data-i18n="inst.title">O'rnatildi!</h2>
       <p data-i18n="inst.textHub">Endi bosh ekrandagi ilova ikonkasidan oching: u butun ekranda va internetsiz ishlaydi.</p>
-      <button id="btnInstalledOk" class="btn primary" data-i18n="btn.ok">Yaxshi</button>
+      <button type="button" id="btnInstalledOk" class="btn primary" data-i18n="btn.ok">Yaxshi</button>
     </div>
   </section>
 
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
+
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:16px sans-serif">JavaScript yoqilgan bo'lishi kerak.</p></noscript>
+<script src="./assets/bg3d.js"></script>
+<script src="./assets/presence.js"></script>
+<script src="./assets/demo-gate.js"></script>
 <script src="./i18n.js"></script>
 <script src="./games.js"></script>
 <script src="./hub.js"></script>
