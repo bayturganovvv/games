@@ -278,3 +278,31 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .arrow-down, .bar3d i::after { animation: none; }
 }
+
+/* ---------- Til tanlash ---------- */
+.lang {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(20, 20, 38, 0.8);
+  border: 1px solid var(--edge, rgba(120, 130, 255, 0.28));
+}
+.lang button {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--dim, #8E92B8);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  min-width: 44px;
+  min-height: 38px;
+  border-radius: 9px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lang button.on { background: var(--cyan, #19F2FF); color: #07070D; }

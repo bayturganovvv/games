@@ -3,13 +3,14 @@
    O'yin fayllari games.js dan o'qiladi: yangi o'yin qo'shsangiz bu faylga tegmaysiz. */
 importScripts('./games.js');
 
-const CACHE = 'games-v1';
+const CACHE = 'games-v2';
 const CORE = [
   './',
   './index.html',
   './hub.css',
   './hub.js',
   './games.js',
+  './i18n.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

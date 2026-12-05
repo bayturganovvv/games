@@ -274,6 +274,8 @@ function layoutShape() {
 }
 
 /* ---------- HUD ---------- */
+const T = (k, v) => I18N.t(k, v);
+const needText = (tol) => T('need', { a: (50 - tol).toFixed(1), b: (50 + tol).toFixed(1) });
 function accuracyText() { return accCount ? (accSum / accCount).toFixed(1) + '%' : '–'; }
 function updateHUD(pulse) {
   el.hudStreak.textContent = streak;
@@ -281,7 +283,9 @@ function updateHUD(pulse) {
   el.hudAcc.textContent = accuracyText();
   el.hudBest.textContent = best;
   const P = levelParams(levelOf(streak));
-  el.hudTol.textContent = 'kerak ' + (50 - P.tol).toFixed(1) + '–' + (50 + P.tol).toFixed(1) + '%';
+  el.hudTol.textContent = needText(P.tol);
+  $('hudLvlPre').textContent = T('hud.lvlPre');
+  $('hudLvlSuf').textContent = T('hud.lvlSuf');
   if (pulse) { el.hudStreak.classList.remove('pulse'); void el.hudStreak.offsetWidth; el.hudStreak.classList.add('pulse'); }
 }
 function showCallout(main, sub, cls) {
@@ -328,7 +332,7 @@ function spawnShape() {
   state = 'play';
   if (L !== lastLevel) {
     lastLevel = L;
-    showCallout('DARAJA ' + L, 'kerak ' + (50 - P.tol).toFixed(1) + '–' + (50 + P.tol).toFixed(1) + '%', 'info');
+    showCallout(T('c.level', { n: L }), needText(P.tol), 'info');
   }
   updateHUD(false);
 }
@@ -429,7 +433,7 @@ function addChunk(pts, dirX, dirY, speed, hue, label, labelColor, spin) {
 function missFeedback() {
   sfx.miss();
   const now = performance.now();
-  if (now - lastHint > 700) { lastHint = now; showCallout('Shaklni kesib o\'ting', '', 'hint'); }
+  if (now - lastHint > 700) { lastHint = now; showCallout(T('hint.cut'), '', 'hint'); }
 }
 
 function fireCut(x0, y0, x1, y1) {
@@ -494,8 +498,8 @@ function fireCut(x0, y0, x1, y1) {
     }
     sfx.boom(); sfx.fail();
     shake = 16; vibrate(90);
-    showCallout('BOMBA!', 'Chiziq bombaga tegdi', 'fail');
-    pending = { t: 1.05, fn: () => endGame('Bomba portladi') };
+    showCallout(T('c.bomb'), T('c.bombSub'), 'fail');
+    pending = { t: 1.05, fn: () => endGame(T('k.bomb')) };
     return;
   }
 
@@ -503,9 +507,9 @@ function fireCut(x0, y0, x1, y1) {
     sfx.shatter(); sfx.fail();
     shake = 11; vibrate(70);
     const close = (req - small) <= 3.0;
-    showCallout(close ? 'SO CLOSE! ' + small.toFixed(1) + '%' : 'XATO! ' + small.toFixed(1) + '%',
-      'kerak edi: ' + req.toFixed(1) + '% dan yuqori', close ? 'close' : 'fail');
-    pending = { t: 1.05, fn: () => endGame(close ? 'Ozgina yetmadi' : 'Aniq kesilmadi') };
+    showCallout(T(close ? 'c.close' : 'c.fail', { p: small.toFixed(1) }),
+      T('c.req', { p: req.toFixed(1) }), close ? 'close' : 'fail');
+    pending = { t: 1.05, fn: () => endGame(close ? T('k.close') : T('k.fail')) };
     return;
   }
 
@@ -523,10 +527,10 @@ function fireCut(x0, y0, x1, y1) {
     shake = 15;
     rainbowBurst((e1.x + e2.x) / 2, (e1.y + e2.y) / 2, 140);
     doFlash(); vibrate([30, 40, 30]);
-    showCallout('PERFECT 50/50!', la + ' | ' + lb, 'perfect');
+    showCallout(T('c.perfect'), la + ' | ' + lb, 'perfect');
   } else {
     shake = 6; vibrate(15);
-    const words = ['ZO\'R!', 'TOZA!', 'AJOYIB!'];
+    const words = [T('c.w1'), T('c.w2'), T('c.w3')];
     showCallout(words[(streak - 1) % words.length], la + ' | ' + lb, 'good');
   }
   updateHUD(true);
@@ -543,8 +547,8 @@ function failTimeout() {
   state = 'resolve';
   shape = null; bombs = [];
   swipe.active = false; swipe.id = null;
-  showCallout('VAQT TUGADI', 'Chiziq tortishga ulgurmadingiz', 'fail');
-  pending = { t: 1.0, fn: () => endGame('Vaqt tugadi') };
+  showCallout(T('c.time'), T('c.timeSub'), 'fail');
+  pending = { t: 1.0, fn: () => endGame(T('k.time')) };
 }
 
 /* ======================================================================
@@ -572,7 +576,7 @@ function startGame() {
   body.classList.add('playing');
   updateHUD(false);
   spawnShape();
-  if (best === 0) showCallout('Chiziq tort va qo\'yib yubor', '', 'hint');
+  if (best === 0) showCallout(T('hint.first'), '', 'hint');
 }
 
 function endGame(kicker) {
@@ -580,7 +584,7 @@ function endGame(kicker) {
   pending = null;
   body.classList.remove('playing');
   const record = streak > bestAtStart && streak > 0;
-  el.overKicker.textContent = record ? 'Yangi rekord!' : kicker;
+  el.overKicker.textContent = record ? T('k.record') : kicker;
   el.overKicker.classList.toggle('record', record);
   el.overScore.textContent = streak;
   el.overBest.textContent = best;
@@ -865,7 +869,7 @@ canvas.addEventListener('pointerup', (e) => {
   if (Math.hypot(x1 - x0, y1 - y0) >= MIN_SWIPE) fireCut(x0, y0, x1, y1);
   else {
     const now = performance.now();
-    if (now - lastHint > 1500) { lastHint = now; showCallout('Barmoq bilan chiziq torting', '', 'hint'); }
+    if (now - lastHint > 1500) { lastHint = now; showCallout(T('hint.swipe'), '', 'hint'); }
   }
   e.preventDefault();
 });
@@ -877,9 +881,10 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) =>
   document.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
+/* MUHIM: menyu/tugmalar ustida touchmove'ni bloklamaymiz. Aks holda barmoq 1-2 px siljisa
+   brauzer "click"ni bekor qiladi va tugma bosilmay qoladi. Aylanishni CSS (touch-action) boshqaradi. */
 document.addEventListener('touchmove', (e) => {
-  const pnl = e.target && e.target.closest ? e.target.closest('.panel') : null;
-  if (pnl && pnl.scrollHeight > pnl.clientHeight + 1) return;   // uzun panel aylanishi mumkin
+  if (e.target && e.target.closest && e.target.closest('.screen')) return;
   e.preventDefault();
 }, { passive: false });
 document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
@@ -925,11 +930,26 @@ window.addEventListener('pagehide', () => { cancelSwipe(); pauseGame(); });
    ====================================================================== */
 let lastUi = 0;
 function onTap(node, fn) {
-  node.addEventListener('click', () => {
+  let down = null, doneAt = -1e9;
+  const fire = () => {
     const now = performance.now();
     if (now - lastUi < 250) return;          // ko'p barmoq bilan bosib yuborishdan himoya
     lastUi = now;
     fn();
+  };
+  node.addEventListener('pointerdown', (e) => { if (e.isPrimary) down = { x: e.clientX, y: e.clientY }; });
+  node.addEventListener('pointercancel', () => { down = null; });
+  node.addEventListener('pointerup', (e) => {
+    if (!down || !e.isPrimary) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    down = null;
+    if (moved > 28) return;                  // bu bosish emas, sudrash
+    doneAt = performance.now();
+    fire();                                  // darrov ishlaydi, "click"ni kutmaydi
+  });
+  node.addEventListener('click', () => {      // klaviatura / eski brauzerlar uchun zaxira
+    if (performance.now() - doneAt < 700) return;
+    fire();
   });
 }
 function applyMuteClass() { body.classList.toggle('muted', sfx.isMuted()); }
@@ -938,6 +958,11 @@ document.querySelectorAll('[data-sound]').forEach((b) => {
 });
 applyMuteClass();
 
+document.querySelectorAll('[data-lang]').forEach((b) => {
+  onTap(b, () => I18N.set(b.getAttribute('data-lang')));
+});
+I18N.apply();
+I18N.onChange(() => { updateHUD(false); if (state === 'over') el.overKicker.textContent = T('over.kicker'); });
 onTap(el.btnPlay, startGame);
 onTap(el.btnRestart, startGame);
 onTap(el.btnMenu, goMenu);
@@ -948,7 +973,7 @@ onTap(el.btnShare, shareScore);
 
 async function shareScore() {
   const url = location.href.split('#')[0].split('?')[0];
-  const text = 'Neon Slice 50/50: ' + streak + ' ta ketma-ket kesish, rekordim ' + best + '! Mendan oshib ko\'ra olasanmi?';
+  const text = T('share.text', { n: streak, best: best });
   try {
     if (navigator.share) { await navigator.share({ title: 'Neon Slice 50/50', text, url }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -956,7 +981,7 @@ async function shareScore() {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(full);
-      toast('Nusxalandi. Do\'stlaringizga yuboring!');
+      toast(T('toast.copied'));
       return;
     }
   } catch (e) { /* fallback below */ }
@@ -967,8 +992,8 @@ async function shareScore() {
     document.body.appendChild(ta); ta.select();
     const ok = document.execCommand('copy');
     document.body.removeChild(ta);
-    toast(ok ? 'Nusxalandi. Do\'stlaringizga yuboring!' : 'Nusxalab bo\'lmadi');
-  } catch (e) { toast('Nusxalab bo\'lmadi'); }
+    toast(ok ? T('toast.copied') : T('toast.copyFail'));
+  } catch (e) { toast(T('toast.copyFail')); }
 }
 
 /* 3D tilt (menyudagi karta) */
@@ -1009,11 +1034,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function animateBar(ms) {
   const t0 = performance.now();
   el.barFill.style.width = '0%';
-  el.barTitle.textContent = 'Engine yuklanmoqda...';
+  el.barTitle.textContent = T('bar.load');
   for (;;) {
     const k = clamp((performance.now() - t0) / ms, 0, 1);
     el.barFill.style.width = (k * 100).toFixed(0) + '%';
-    if (k > 0.5) el.barTitle.textContent = 'Ilova o\'rnatilmoqda...';
+    if (k > 0.5) el.barTitle.textContent = T('bar.install');
     if (k >= 1) break;
     await sleep(40);
   }
@@ -1028,7 +1053,7 @@ async function runInstall() {
     await dp.prompt();
     await dp.userChoice;
   } catch (e) {
-    toast('O\'rnatib bo\'lmadi. Brauzer menyusidan «Ilovani o\'rnatish» ni tanlang.');
+    toast(T('toast.installFail'));
   }
   deferredPrompt = null;
 }
@@ -1036,7 +1061,7 @@ onTap(el.btnInstall, () => {
   if (isStandalone()) return;
   if (deferredPrompt) runInstall();
   else if (isIOS) showOnly('iosGuide');
-  else toast('Brauzer menyusidan «Ilovani o\'rnatish» yoki «Bosh ekranga qo\'shish» ni tanlang.');
+  else toast(T('toast.installManual'));
 });
 
 /* ======================================================================

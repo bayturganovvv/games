@@ -16,7 +16,7 @@ var GAMES = [
   {
     id: 'slice',
     title: 'Neon Slice 50/50',
-    desc: 'Shaklni aynan ikkiga bo\'l. 49–51% bo\'lsa PERFECT.',
+    descKey: 'g.slice.desc',
     hue: 185,                       // karta rangi (0–360)
     bestKey: 'ns_best',             // rekord saqlanadigan localStorage kaliti
     bestLabel: 'Rekord',

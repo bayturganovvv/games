@@ -23,50 +23,54 @@
   <main id="home">
     <header class="brand">
       <h1 class="wordmark" id="wordmark">Games</h1>
-      <p class="tag" id="tag"></p>
+      <p class="tag" id="tag" data-i18n="hub.tagline"></p>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
+      </div>
     </header>
 
     <section class="games" id="games" aria-label="O'yinlar"></section>
 
     <footer class="foot">
-      <button id="btnInstall" class="btn ghost" hidden>Ilovani o'rnatish</button>
+      <button id="btnInstall" class="btn ghost" hidden data-i18n="btn.install">Ilovani o'rnatish</button>
     </footer>
   </main>
 
   <section id="installProg" class="screen">
     <div class="panel">
-      <h2 id="barTitle">Engine yuklanmoqda...</h2>
+      <h2 id="barTitle" data-i18n="bar.load">Engine yuklanmoqda...</h2>
       <div class="bar3d"><i id="barFill"></i></div>
     </div>
   </section>
 
   <section id="iosGuide" class="screen">
     <div class="panel">
-      <h2>iPhone'ga o'rnatish</h2>
+      <h2 data-i18n="ios.title">iPhone'ga o'rnatish</h2>
       <ol class="steps">
         <li>
           <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
-          Safari pastidagi <b>Ulashish</b> tugmasini bosing
+          <span data-i18n-html="ios.s1">Safari pastidagi <b>Ulashish</b> tugmasini bosing</span>
         </li>
-        <li>Ro'yxatdan <b>Add to Home Screen</b> ni tanlang</li>
-        <li>Yuqoridagi <b>Add</b> tugmasini bosing</li>
+        <li data-i18n-html="ios.s2">Ro'yxatdan <b>Add to Home Screen</b> ni tanlang</li>
+        <li data-i18n-html="ios.s3">Yuqoridagi <b>Add</b> tugmasini bosing</li>
       </ol>
       <div class="arrow-down" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v14M6 12l6 6 6-6"/></svg></div>
-      <button id="btnIosOk" class="btn primary">Tushundim</button>
+      <button id="btnIosOk" class="btn primary" data-i18n="btn.ios">Tushundim</button>
     </div>
   </section>
 
   <section id="installed" class="screen">
     <div class="panel">
-      <h2>O'rnatildi!</h2>
-      <p>Endi bosh ekrandagi ilova ikonkasidan oching: u butun ekranda va internetsiz ishlaydi.</p>
-      <button id="btnInstalledOk" class="btn primary">Yaxshi</button>
+      <h2 data-i18n="inst.title">O'rnatildi!</h2>
+      <p data-i18n="inst.textHub">Endi bosh ekrandagi ilova ikonkasidan oching: u butun ekranda va internetsiz ishlaydi.</p>
+      <button id="btnInstalledOk" class="btn primary" data-i18n="btn.ok">Yaxshi</button>
     </div>
   </section>
 
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:16px sans-serif">JavaScript yoqilgan bo'lishi kerak.</p></noscript>
+<script src="./i18n.js"></script>
 <script src="./games.js"></script>
 <script src="./hub.js"></script>
 </body>

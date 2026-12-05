@@ -43,13 +43,13 @@ function renderGames() {
     const tx = document.createElement('div');
     tx.className = 'g-text';
     const t = document.createElement('h2'); t.className = 'g-title'; t.textContent = g.title;
-    const d = document.createElement('p'); d.className = 'g-desc'; d.textContent = g.desc || '';
+    const d = document.createElement('p'); d.className = 'g-desc'; d.textContent = g.descKey ? I18N.t(g.descKey) : (g.desc || '');
     tx.appendChild(t); tx.appendChild(d);
     const best = g.bestKey ? readBest(g.bestKey) : 0;
     if (best > 0) {
       const b = document.createElement('span');
       b.className = 'g-best';
-      b.textContent = (g.bestLabel || 'Rekord') + ': ' + best;
+      b.textContent = I18N.t('best') + ': ' + best;
       tx.appendChild(b);
     }
 
@@ -63,17 +63,20 @@ function renderGames() {
 
   const soon = document.createElement('div');
   soon.className = 'game soon';
-  soon.innerHTML = '<div><h2 class="g-title">Keyingi o\'yin yo\'lda</h2><p class="g-desc">Yangi o\'yinlar shu yerga qo\'shiladi</p></div>';
+  soon.innerHTML = '<div><h2 class="g-title"></h2><p class="g-desc"></p></div>';
+  soon.querySelector('.g-title').textContent = I18N.t('hub.soonTitle');
+  soon.querySelector('.g-desc').textContent = I18N.t('hub.soonDesc');
   wrap.appendChild(soon);
 }
 function renderBrand() {
   const name = typeof HUB !== 'undefined' ? HUB.name : 'Games';
   const tag = typeof HUB !== 'undefined' ? HUB.tagline : '';
   $('wordmark').textContent = name;
-  $('tag').textContent = tag;
 }
+I18N.apply();
 renderBrand();
 renderGames();
+I18N.onChange(renderGames);
 window.addEventListener('pageshow', renderGames);     // o'yindan orqaga qaytganda rekordlar yangilansin
 
 /* ---------- Gameslar (bitta esda qoladigan harakat) ---------- */
@@ -159,12 +162,24 @@ function showOnly(name) {
 }
 function refreshInstallBtn() { btnInstall.hidden = isStandalone(); }
 function onTap(node, fn) {
-  node.addEventListener('click', () => {
+  let down = null, doneAt = -1e9;
+  const fire = () => {
     const now = performance.now();
     if (now - lastUi < 250) return;
     lastUi = now;
     fn();
+  };
+  node.addEventListener('pointerdown', (e) => { if (e.isPrimary) down = { x: e.clientX, y: e.clientY }; });
+  node.addEventListener('pointercancel', () => { down = null; });
+  node.addEventListener('pointerup', (e) => {
+    if (!down || !e.isPrimary) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    down = null;
+    if (moved > 28) return;
+    doneAt = performance.now();
+    fire();
   });
+  node.addEventListener('click', () => { if (performance.now() - doneAt < 700) return; fire(); });
 }
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; refreshInstallBtn(); });
 window.addEventListener('appinstalled', () => { deferredPrompt = null; showOnly('installed'); });
@@ -178,11 +193,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function animateBar(ms) {
   const t0 = performance.now();
   $('barFill').style.width = '0%';
-  $('barTitle').textContent = 'Engine yuklanmoqda...';
+  $('barTitle').textContent = I18N.t('bar.load');
   for (;;) {
     const k = clamp((performance.now() - t0) / ms, 0, 1);
     $('barFill').style.width = (k * 100).toFixed(0) + '%';
-    if (k > 0.5) $('barTitle').textContent = 'Ilova o\'rnatilmoqda...';
+    if (k > 0.5) $('barTitle').textContent = I18N.t('bar.install');
     if (k >= 1) break;
     await sleep(40);
   }
@@ -196,7 +211,7 @@ async function runInstall() {
     await dp.prompt();
     await dp.userChoice;
   } catch (e) {
-    toast('O\'rnatib bo\'lmadi. Brauzer menyusidan «Ilovani o\'rnatish» ni tanlang.');
+    toast(I18N.t('toast.installFail'));
   }
   deferredPrompt = null;
 }
@@ -204,7 +219,7 @@ onTap(btnInstall, () => {
   if (isStandalone()) return;
   if (deferredPrompt) runInstall();
   else if (isIOS) showOnly('iosGuide');
-  else toast('Brauzer menyusidan «Ilovani o\'rnatish» yoki «Bosh ekranga qo\'shish» ni tanlang.');
+  else toast(I18N.t('toast.installManual'));
 });
 onTap($('btnIosOk'), () => showOnly(null));
 onTap($('btnInstalledOk'), () => showOnly(null));
@@ -214,11 +229,9 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) =>
   document.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
-document.addEventListener('touchmove', (e) => {
-  const home = e.target && e.target.closest ? e.target.closest('#home') : null;
-  if (home && home.scrollHeight > home.clientHeight + 1) return;   // ro'yxat uzun bo'lsa aylansin
-  e.preventDefault();
-}, { passive: false });
+/* touchmove'ni bloklamaymiz: aks holda barmoq biroz siljisa kartochka/tugma bosilmay qoladi.
+   Aylanishni CSS (touch-action) boshqaradi. */
+document.querySelectorAll('[data-lang]').forEach((b) => onTap(b, () => I18N.set(b.getAttribute('data-lang'))));
 
 /* ---------- Ishga tushirish ---------- */
 resize();

@@ -541,3 +541,53 @@ body.muted .icon-btn .cross { display: inline; }
 }
 
 a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* ---------- Pastdagi tugmalar (bir barmoq bilan oson yetadi) ---------- */
+#menu .panel, #over .panel { height: 100%; max-height: 100%; }
+#menu, #over { padding-bottom: calc(var(--sab) + 22px); }
+.actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: none;
+  padding-top: 10px;
+}
+.actions .btn.primary { min-height: 64px; font-size: 22px; }
+#over .over-panel { justify-content: flex-start; }
+
+/* ---------- Til tanlash ---------- */
+.lang {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  display: flex;
+  gap: 4px;
+  z-index: 3;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(20, 20, 38, 0.8);
+  border: 1px solid var(--edge);
+}
+.lang button {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  min-width: 40px;
+  min-height: 36px;
+  border-radius: 9px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lang button.on { background: var(--cyan); color: #07070D; }
+.menu-panel { padding-top: 48px; }
+
+/* Tugmalar: brauzer barmoq siljishini "aylantirish" deb olib bosishni bekor qilmasin */
+.actions, .actions .btn, .actions a.btn { touch-action: none; }
+#over .over-panel { padding-top: 14px; }
