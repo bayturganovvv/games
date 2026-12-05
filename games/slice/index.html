@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Neon Slice 50/50</title>
+<meta name="description" content="Shaklni aynan ikkiga bo'l. 49–51% — PERFECT 50/50!">
+<meta name="theme-color" content="#07070D">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Games">
+<link rel="manifest" href="../../manifest.json">
+<link rel="icon" type="image/png" href="../../icon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="O'yin maydoni"></canvas>
+
+  <!-- HUD -->
+  <header id="hud" aria-live="off">
+    <div class="hud-side">
+      <span class="hud-val" id="hudAcc">–</span>
+      <span class="hud-lbl">Aniqlik</span>
+    </div>
+    <div class="hud-mid">
+      <span class="hud-streak" id="hudStreak">0</span>
+      <span class="hud-lbl">Seriya, <span id="hudLevel">1</span>-daraja</span>
+      <span class="hud-tol" id="hudTol">kerak 44.0–56.0%</span>
+    </div>
+    <div class="hud-side">
+      <span class="hud-val" id="hudBest">0</span>
+      <span class="hud-lbl">Rekord</span>
+    </div>
+  </header>
+
+  <div id="callout" class="callout" role="status" aria-live="polite">
+    <div class="c-main" id="cMain"></div>
+    <div class="c-sub" id="cSub"></div>
+  </div>
+  <div id="flash"></div>
+
+  <!-- Menyu -->
+  <section id="menu" class="screen show">
+    <div class="panel menu-panel">
+      <button class="icon-btn sound-btn" data-sound aria-label="Ovozni yoqish yoki o'chirish">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M16 9l5 6M21 9l-5 6"/></svg>
+      </button>
+
+      <div class="stage" id="stage">
+        <div class="card3d" id="card3d">
+          <div class="icon3d" aria-hidden="true">
+            <div class="half-wrap l"><div class="half"><svg viewBox="0 0 120 120"><polygon points="60,10 103,35 103,85 60,110 17,85 17,35"/></svg></div></div>
+            <div class="half-wrap r"><div class="half"><svg viewBox="0 0 120 120"><polygon points="60,10 103,35 103,85 60,110 17,85 17,35"/></svg></div></div>
+            <div class="laser"></div>
+          </div>
+          <h1 class="logo">Neon Slice</h1>
+          <div class="logo-num">50<span>/</span>50</div>
+        </div>
+      </div>
+
+      <ol class="rules">
+        <li>Barmog'ingni surib chiziq tort, qo'yib yubor: shakl kesiladi.</li>
+        <li>Ikki bo'lak 50 va 50 ga qancha yaqin bo'lsa, shuncha yaxshi.</li>
+        <li>49–51% chiqsa PERFECT. Bitta xato bo'lsa o'yin tugaydi.</li>
+      </ol>
+
+      <div class="menu-best">Rekord: <b id="menuBest">0</b></div>
+
+      <button id="btnPlay" class="btn primary">O'ynash</button>
+      <button id="btnInstall" class="btn ghost" hidden>Ilovani o'rnatish</button>
+      <a id="btnHub" class="btn text" href="../../index.html">Barcha o'yinlar</a>
+    </div>
+  </section>
+
+  <!-- O'yin tugadi -->
+  <section id="over" class="screen">
+    <div class="panel over-panel">
+      <div class="over-kicker" id="overKicker">O'yin tugadi</div>
+      <div class="over-score" id="overScore">0</div>
+      <div class="over-label">ketma-ket kesish</div>
+      <div class="over-stats">
+        <div><b id="overBest">0</b><span>Rekord</span></div>
+        <div><b id="overAcc">–</b><span>Aniqlik</span></div>
+        <div><b id="overPerfect">0</b><span>Perfect</span></div>
+      </div>
+      <button id="btnRestart" class="btn primary">Qayta urinish</button>
+      <button id="btnShare" class="btn secondary">Do'stlarni chorlash</button>
+      <button id="btnMenu" class="btn text">Menyu</button>
+      <button class="icon-btn sound-btn" data-sound aria-label="Ovozni yoqish yoki o'chirish">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M16 9l5 6M21 9l-5 6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Pauza -->
+  <section id="pause" class="screen">
+    <div class="panel small-panel">
+      <h2>Pauza</h2>
+      <p>O'yin to'xtatildi. Davom etish uchun bosing.</p>
+      <button id="btnResume" class="btn primary">Davom etish</button>
+    </div>
+  </section>
+
+  <!-- O'rnatish: progress -->
+  <section id="installProg" class="screen">
+    <div class="panel small-panel">
+      <h2 id="barTitle">Engine yuklanmoqda...</h2>
+      <div class="bar3d"><i id="barFill"></i></div>
+    </div>
+  </section>
+
+  <!-- O'rnatish: iOS qo'llanma -->
+  <section id="iosGuide" class="screen">
+    <div class="panel small-panel">
+      <h2>iPhone'ga o'rnatish</h2>
+      <ol class="steps">
+        <li>
+          <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+          Safari pastidagi <b>Ulashish</b> tugmasini bosing
+        </li>
+        <li>Ro'yxatdan <b>Add to Home Screen</b> ni tanlang</li>
+        <li>Yuqoridagi <b>Add</b> tugmasini bosing</li>
+      </ol>
+      <div class="arrow-down" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 4v14M6 12l6 6 6-6"/></svg>
+      </div>
+      <button id="btnIosOk" class="btn primary">Tushundim</button>
+    </div>
+  </section>
+
+  <!-- O'rnatildi -->
+  <section id="installed" class="screen">
+    <div class="panel small-panel">
+      <h2>O'rnatildi!</h2>
+      <p>Endi bosh ekrandagi ilova ikonkasidan oching: u butun ekranda va internetsiz ishlaydi. Barcha o'yinlar shu yerda.</p>
+      <button id="btnInstalledOk" class="btn primary">Yaxshi</button>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:16px sans-serif">O'yin uchun JavaScript yoqilgan bo'lishi kerak.</p></noscript>
+<script src="./app.js"></script>
+</body>
+</html>
