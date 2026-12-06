@@ -6,20 +6,22 @@
 
   const COOKIE_PREFIX = 'ng_demo_v1_';
   const LS_PREFIX = 'ng_demo_used_';
-  const INST_PREFIX = 'ng_inst_v2_';
-  const OLD_INST_PREFIX = 'ng_installed_';
+  const INST_PREFIX = 'ng_inst_v3_';
+  const STALE_PREFIXES = ['ng_installed_', 'ng_inst_v2_'];
   const DB_NAME = 'ng_store_meta';
   const STORE_NAME = 'flags';
   const PWA_SESS_KEY = 'ng_pwa_session';
 
-  // Clear stale v1 test install flags once per device migration
+  // Clear stale v1/v2 install flags once per device migration (including IndexedDB)
   try {
-    if (!localStorage.getItem('ng_migrated_v2')) {
+    if (!localStorage.getItem('ng_migrated_v3')) {
       ['store', 'slice', 'pulse', 'acoustic-airgap-pwa'].forEach((id) => {
-        try { localStorage.removeItem(OLD_INST_PREFIX + id); } catch (e) {}
-        try { document.cookie = OLD_INST_PREFIX + id + '=; path=/; max-age=0'; } catch (e) {}
+        STALE_PREFIXES.forEach((pre) => {
+          try { localStorage.removeItem(pre + id); } catch (e) {}
+          try { document.cookie = pre + id + '=; path=/; max-age=0'; } catch (e) {}
+        });
       });
-      localStorage.setItem('ng_migrated_v2', '1');
+      localStorage.setItem('ng_migrated_v3', '1');
     }
   } catch (e) { /* ignore */ }
 
@@ -157,21 +159,9 @@
     try { sessionStorage.setItem(PWA_SESS_KEY + '_' + currentAppId, '1'); } catch (e) {}
   });
 
-  // Sync installed related webapps if Chrome exposes navigator.getInstalledRelatedApps()
   async function syncRelatedApps() {
-    try {
-      if (navigator.getInstalledRelatedApps) {
-        const apps = await navigator.getInstalledRelatedApps();
-        if (Array.isArray(apps)) {
-          apps.forEach((a) => {
-            if (a && a.url) {
-              const id = detectScopeFromUrl(a.url);
-              if (id) markInstalled(id);
-            }
-          });
-        }
-      }
-    } catch (e) { /* ignore */ }
+    // Unified Games PWA mode: do not let old standalone shortcuts/apps auto-unlock games
+    return;
   }
 
   const isDevBypass = () => {

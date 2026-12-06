@@ -742,6 +742,8 @@ if (window.DemoGate) {
 }
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+    if (reg && reg.update) reg.update().catch(() => {});
+  }).catch(() => {});
 }
 })();
