@@ -617,10 +617,11 @@ async function runInstall() {
 }
 function triggerInstallFlow(skipConfirm) {
   if (isStandalone()) return;
+  const inHubSubpath = /\/games\/(slice|pulse)(?:\/|$)/.test(location.pathname || '');
   if (window.InstallUI) {
     window.InstallUI.start({
-      appId: GAME_ID,
-      title: 'Neon Pulse',
+      appId: inHubSubpath ? 'store' : GAME_ID,
+      title: inHubSubpath ? 'Games' : 'Neon Pulse',
       skipConfirm: !!skipConfirm,
       onInstalled: () => { refreshDemoGateUI(); }
     });
@@ -651,11 +652,12 @@ function boot() {
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    const swUrl = /\/games\/(slice|pulse)(?:\/|$)/.test(location.pathname || '') ? '../../sw.js' : './sw.js';
+    const swScope = /\/games\/(slice|pulse)(?:\/|$)/.test(location.pathname || '') ? '../../' : './';
+    navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
   }
   const wantDownload = /[?&](download|autoinstall)=1/.test(location.search);
-  const canPlay = window.DemoGate ? window.DemoGate.canPlay(GAME_ID) : true;
-  if (wantDownload || (!isStandalone() && !canPlay)) {
+  if (wantDownload) {
     showOnly('downloadScreen');
   }
 }

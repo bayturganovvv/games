@@ -45,6 +45,7 @@
       'install.menuStep3': 'Agar allaqachon o\'rnatilgan bo\'lsa, menyuda <b>«Ilovani ochish»</b> chiqadi.',
       'install.copyLink': 'Havolani nusxalash',
       'install.copiedLink': 'Nusxalandi ✓ Chrome\'da oching',
+      'install.externalTip': 'Ochilganda Chrome\'da ⋮ → «Brauzerda ochish» → «Ilovani o\'rnatish» ni bosing (yarlik emas, to\'liq ilova o\'rnatiladi).',
 
       'presence.total': '{n} onlayn',
       'presence.inGame': '{n} shu yerda · {total} jami',
@@ -207,6 +208,7 @@
       'install.menuStep3': 'Если уже установлено, в меню будет <b>«Открыть приложение»</b>.',
       'install.copyLink': 'Скопировать ссылку',
       'install.copiedLink': 'Скопировано ✓ Откройте в Chrome',
+      'install.externalTip': 'После открытия нажмите ⋮ → «Открыть в Chrome» → «Установить приложение» (установится само приложение, не ярлык).',
 
       'presence.total': '{n} онлайн',
       'presence.inGame': '{n} в игре · {total} всего',
@@ -369,6 +371,7 @@
       'install.menuStep3': 'If already installed, the menu shows <b>"Open app"</b>.',
       'install.copyLink': 'Copy link',
       'install.copiedLink': 'Copied ✓ Open in Chrome',
+      'install.externalTip': 'When opened, tap ⋮ → "Open in Chrome" → "Install app" to install the full app (not just a shortcut).',
 
       'presence.total': '{n} online',
       'presence.inGame': '{n} playing · {total} total',

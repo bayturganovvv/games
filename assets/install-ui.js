@@ -223,8 +223,12 @@
 
     // Ask confirmation first ("Tasdiqlaysizmi? Ha, yuklab olish")
     d.querySelector('#piStatus').textContent = T('install.confirmStatus');
+    const extraTip = (opts && opts.isExternal)
+      ? `<p class="text-xs text-amber-200 bg-amber-500/12 border border-amber-400/35 rounded-2xl p-3 text-left">${T('install.externalTip')}</p>`
+      : '';
     d.querySelector('#piBody').innerHTML = `
       <p class="text-sm text-slate-200 text-center bg-white/5 border border-white/10 rounded-2xl p-3.5">${T('install.confirmQuestion', { name: title })}</p>
+      ${extraTip}
     `;
     const acts = d.querySelector('#piActions');
     acts.innerHTML = '';
@@ -234,12 +238,9 @@
     yes.className = 'w-full min-h-[52px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#38BDF8] via-[#8CFF3B] to-[#FDE047] shadow-[0_0_24px_rgba(56,189,248,0.4)]';
     yes.textContent = T('install.confirmYes');
     yes.onclick = () => {
-      // If installing an individual game/app from the Store hub, go to its own PWA scope!
-      const curScope = window.DemoGate ? window.DemoGate.currentAppId : 'store';
-      if (appId !== 'store' && curScope === 'store') {
-        const baseTarget = (opts && opts.targetUrl) ? opts.targetUrl : ('./games/' + appId + '/index.html');
-        const abs = new URL(baseTarget, location.href);
-        abs.searchParams.set('download', '1');
+      // External standalone app (e.g., Acoustic Air-Gap outside Games scope)
+      if (opts && opts.isExternal && opts.targetUrl) {
+        const abs = new URL(opts.targetUrl, location.href);
         const inStandalone = window.DemoGate && window.DemoGate.isStandalone && window.DemoGate.isStandalone();
         if (isAndroid() && (inStandalone || isInApp())) {
           const stripped = abs.href.replace(/^https?:\/\//, '');
@@ -249,7 +250,13 @@
         }
         return;
       }
-      runDownloadAndPrompt(opts);
+      // Unified Games Store & internal games install 'store' right here using native prompt!
+      runDownloadAndPrompt({
+        appId: 'store',
+        title: (opts && opts.isStore) ? title : 'Games',
+        iconHtml: opts && opts.iconHtml,
+        onInstalled: opts && opts.onInstalled
+      });
     };
 
     const no = document.createElement('button');

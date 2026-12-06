@@ -11,21 +11,6 @@
   "background_color": "#07070D",
   "theme_color": "#07070D",
   "categories": ["games"],
-  "prefer_related_applications": false,
-  "related_applications": [
-    {
-      "platform": "webapp",
-      "url": "https://bayturganovvv.github.io/neon-slice/manifest.json"
-    },
-    {
-      "platform": "webapp",
-      "url": "https://bayturganovvv.github.io/neon-pulse/manifest.json"
-    },
-    {
-      "platform": "webapp",
-      "url": "https://bayturganovvv.github.io/acoustic-airgap-pwa/manifest.json"
-    }
-  ],
   "icons": [
     { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

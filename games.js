@@ -18,11 +18,10 @@ var HUB = {
 var GAMES = [
   {
     id: 'slice',
-    repo: 'neon-slice',
     type: 'game',
     featured: true,
     title: 'Neon Slice 50/50',
-    url: IS_LOCAL_HOST ? './games/slice/index.html' : 'https://bayturganovvv.github.io/neon-slice/',
+    url: './games/slice/index.html',
     descKey: 'g.slice.desc',
     categoryKey: 'cat.precision',
     rating: '4.9',
@@ -35,11 +34,10 @@ var GAMES = [
   },
   {
     id: 'pulse',
-    repo: 'neon-pulse',
     type: 'game',
     featured: false,
     title: 'Neon Pulse',
-    url: IS_LOCAL_HOST ? './games/pulse/index.html' : 'https://bayturganovvv.github.io/neon-pulse/',
+    url: './games/pulse/index.html',
     descKey: 'g.pulse.desc',
     categoryKey: 'cat.reflex',
     rating: '4.8',

@@ -671,12 +671,14 @@ async function runInstall() {
 }
 function triggerInstallFlow(item) {
   if (item && item.id) {
+    const isExt = /^https?:\/\//i.test(item.url || '');
     if (window.InstallUI) {
       window.InstallUI.start({
-        appId: item.id,
-        title: item.title,
+        appId: isExt ? item.id : 'store',
+        isExternal: isExt,
+        title: isExt ? item.title : 'Games',
         targetUrl: itemUrl(item),
-        iconHtml: item.icon,
+        iconHtml: isExt ? item.icon : undefined,
         onInstalled: renderStore
       });
       return;
@@ -684,7 +686,7 @@ function triggerInstallFlow(item) {
   }
   if (isStandalone()) return;
   if (window.InstallUI) {
-    window.InstallUI.start({ appId: 'store', title: 'Games', onInstalled: renderStore });
+    window.InstallUI.start({ appId: 'store', isStore: true, title: 'Games', onInstalled: renderStore });
     return;
   }
   if (deferredPrompt) runInstall();

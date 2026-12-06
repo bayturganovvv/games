@@ -114,25 +114,37 @@
     idbSet(INST_PREFIX + id, '1');
   }
 
+  function isStoreInstalled() {
+    try {
+      if (sessionStorage.getItem(PWA_SESS_KEY + '_store') === '1') return true;
+      if (localStorage.getItem(INST_PREFIX + 'store') === '1') return true;
+    } catch (e) {}
+    if (getCookie(INST_PREFIX + 'store') === '1') return true;
+    if (!isInAppWebView()) {
+      if (window.navigator.standalone === true) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    }
+    return false;
+  }
+
   function isGameInstalled(appId) {
     const id = appId || currentAppId;
+    if (id !== 'acoustic-airgap-pwa' && isStoreInstalled()) return true;
     try {
       if (sessionStorage.getItem(PWA_SESS_KEY + '_' + id) === '1') return true;
       if (localStorage.getItem(INST_PREFIX + id) === '1') return true;
     } catch (e) {}
     if (getCookie(INST_PREFIX + id) === '1') return true;
-    // iOS standalone when launched directly inside that game
     if (id === currentAppId && window.navigator.standalone === true && !isInAppWebView()) return true;
     return false;
   }
 
   const isStandalone = () => {
     try {
+      if (isStoreInstalled()) return true;
       if (sessionStorage.getItem(PWA_SESS_KEY + '_' + currentAppId) === '1') return true;
       if (window.navigator.standalone === true && !isInAppWebView()) return true;
-      if (isGameInstalled(currentAppId) &&
-          !isInAppWebView() &&
-          window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+      if (!isInAppWebView() && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
         return true;
       }
     } catch (e) { /* ignore */ }
