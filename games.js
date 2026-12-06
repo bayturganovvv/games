@@ -17,10 +17,27 @@ var HUB = {
 
 var GAMES = [
   {
+    id: 'orbs',
+    repo: 'neon-orbs',
+    type: 'game',
+    featured: true,
+    title: 'Neon Orbs',
+    url: IS_LOCAL_HOST ? './games/orbs/index.html' : 'https://bayturganovvv.github.io/neon-orbs/',
+    descKey: 'g.orbs.desc',
+    categoryKey: 'cat.puzzle',
+    rating: '4.9',
+    size: '42 KB',
+    hue: 320,
+    bestKey: 'orbs_best',
+    tags: ['Merge', 'ASMR', 'Offline'],
+    files: ['', 'index.html', 'style.css', 'app.js', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png'],
+    icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="o1" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffd23b"/><stop offset="1" stop-color="#b87400"/></radialGradient><radialGradient id="o2" cx="35%" cy="30%"><stop offset="0" stop-color="#ffd0ea"/><stop offset=".5" stop-color="#ff2e93"/><stop offset="1" stop-color="#7a0b4c"/></radialGradient><radialGradient id="o3" cx="35%" cy="30%"><stop offset="0" stop-color="#d4fffd"/><stop offset=".5" stop-color="#19f2ff"/><stop offset="1" stop-color="#067a82"/></radialGradient></defs><circle cx="20" cy="42" r="13" fill="url(#o1)"/><circle cx="43" cy="43" r="16" fill="url(#o2)"/><circle cx="32" cy="20" r="14" fill="url(#o3)"/></svg>'
+  },
+  {
     id: 'slice',
     repo: 'neon-slice',
     type: 'game',
-    featured: true,
+    featured: false,
     title: 'Neon Slice 50/50',
     url: IS_LOCAL_HOST ? './games/slice/index.html' : 'https://bayturganovvv.github.io/neon-slice/',
     descKey: 'g.slice.desc',

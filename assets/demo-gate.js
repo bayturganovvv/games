@@ -15,7 +15,7 @@
   // Clear ALL stale v1/v2/v3 install flags from localStorage, cookie & IndexedDB once
   try {
     if (!localStorage.getItem('ng_migrated_v4')) {
-      ['store', 'slice', 'pulse', 'acoustic-airgap-pwa'].forEach((id) => {
+      ['store', 'slice', 'pulse', 'orbs', 'acoustic-airgap-pwa'].forEach((id) => {
         STALE_PREFIXES.forEach((pre) => {
           try { localStorage.removeItem(pre + id); } catch (e) {}
           try { document.cookie = pre + id + '=; path=/; max-age=0'; } catch (e) {}
@@ -31,7 +31,7 @@
               if (db.objectStoreNames.contains(STORE_NAME)) {
                 const tx = db.transaction(STORE_NAME, 'readwrite');
                 const st = tx.objectStore(STORE_NAME);
-                ['store', 'slice', 'pulse', 'acoustic-airgap-pwa'].forEach((id) => {
+                ['store', 'slice', 'pulse', 'orbs', 'acoustic-airgap-pwa'].forEach((id) => {
                   STALE_PREFIXES.forEach((pre) => { try { st.delete(pre + id); } catch (e) {} });
                 });
               }
@@ -57,8 +57,9 @@
     const p = String(urlStr || '/');
     if (/\/neon-slice(?:\/|$)/.test(p)) return 'slice';
     if (/\/neon-pulse(?:\/|$)/.test(p)) return 'pulse';
+    if (/\/neon-orbs(?:\/|$)/.test(p)) return 'orbs';
     if (/\/acoustic-airgap-pwa(?:\/|$)/.test(p)) return 'acoustic-airgap-pwa';
-    const m = p.match(/\/games\/(slice|pulse)(?:\/|$)/);
+    const m = p.match(/\/games\/(slice|pulse|orbs)(?:\/|$)/);
     return m ? m[1] : null;
   }
 

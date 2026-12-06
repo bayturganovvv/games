@@ -92,8 +92,10 @@
       'store.appsSoonDesc': 'Tez orada foydali PWA ilovalar shu yerda paydo bo\'ladi.',
       'cat.precision': 'Aniq kesish',
       'cat.reflex': 'Reaksiya',
+      'cat.puzzle': 'Boshqotirma',
       'cat.tools': 'Foydali vosita',
       'a.airgap.desc': 'Ultrasonik FSK tovush orqali internetsiz ma\'lumot uzatish va qabul qilish ilovasi.',
+      'g.orbs.desc': 'Bir xil sharlarni qo\'shib o\'stiring. Metroda ham, internetsiz ham.',
 
       'hud.acc': 'Aniqlik',
       'hud.streak': 'Seriya',
@@ -311,6 +313,8 @@
       'k.close': 'Совсем немного не хватило',
       'k.fail': 'Разрез неточный',
       'g.slice.desc': 'Раздели фигуру ровно пополам. 49–51% это PERFECT.',
+      'cat.puzzle': 'Головоломка',
+      'g.orbs.desc': 'Соединяй одинаковые шары и расти их. Работает даже без интернета.',
       'cat.tools': 'Инструмент',
       'a.airgap.desc': 'Передача и приём данных без интернета через ультразвуковой сигнал (FSK).',
 
@@ -426,8 +430,10 @@
       'store.appsSoonDesc': 'Useful offline PWA apps will appear here soon.',
       'cat.precision': 'Precision',
       'cat.reflex': 'Reflex',
+      'cat.puzzle': 'Puzzle',
       'cat.tools': 'Utility',
       'a.airgap.desc': 'Offline data transmission and reception over ultrasonic FSK sound.',
+      'g.orbs.desc': 'Merge matching orbs into bigger ones. Works offline anywhere.',
 
       'hud.acc': 'Accuracy',
       'hud.streak': 'Streak',
