@@ -1,7 +1,7 @@
 /* Games Store — Service Worker (Oflayn PWA kesh) */
 importScripts('./games.js');
 
-const CACHE = 'games-v7';
+const CACHE = 'games-v8';
 const CORE = [
   './',
   './index.html',
@@ -15,7 +15,6 @@ const CORE = [
   './icon-maskable-512.png',
   './apple-touch-icon.png',
   './assets/tailwind.css',
-  './assets/bg3d.js',
   './assets/snow.js',
   './assets/presence.js',
   './assets/demo-gate.js',

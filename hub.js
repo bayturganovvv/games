@@ -235,10 +235,11 @@ function renderAppsTab() {
   }
 
   wrap.innerHTML = filtered.map((a) => {
-    const installed = window.DemoGate && window.DemoGate.isGameInstalled(a.id);
-    const badge = installed
-      ? `<span class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[10px] font-extrabold">${T('store.unlocked')}</span>`
-      : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-extrabold">PWA</span>`;
+    const st = gameDemoStatus(a.id);
+    const btnCls = st === 'locked'
+      ? 'bg-gradient-to-r from-[#FDE047] to-[#FB7185] text-[#05060A]'
+      : 'bg-emerald-400/20 border border-emerald-400/50 text-emerald-200';
+    const btnLbl = st === 'locked' ? T('btn.installShort') : (st === 'demo' ? T('store.tryDemo') : T('store.open'));
     return `
     <article class="store-card rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer" style="--h:${a.hue || 160}" data-open-item="app:${a.id}">
       <div class="w-16 h-16 rounded-2xl bg-[#07070D]/75 border border-white/10 grid place-items-center shrink-0 overflow-hidden">${a.icon || ''}</div>
@@ -251,12 +252,12 @@ function renderAppsTab() {
         <div class="flex items-center gap-2 mt-1.5 flex-wrap text-[11px] font-bold text-slate-300">
           <span>★ ${a.rating}</span>
           <span class="text-[#8E92B8]">• ${a.size}</span>
-          ${badge}
+          ${demoBadgeHtml(a)}
         </div>
       </div>
       <div class="flex flex-col gap-1.5 shrink-0">
-        <button type="button" data-snow-ledge data-action-item="app:${a.id}" class="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-400/20 border border-emerald-400/50 text-emerald-200">${T('store.open')}</button>
-        ${installed ? '' : `<button type="button" data-install-item="app:${a.id}" class="px-3.5 py-1.5 rounded-xl text-[11px] font-black text-[#05060A] bg-gradient-to-r from-[#FDE047] to-[#FB7185]">${T('btn.installShort')}</button>`}
+        <button type="button" data-snow-ledge data-action-item="app:${a.id}" class="px-3.5 py-2 rounded-xl text-xs font-black ${btnCls}">${btnLbl}</button>
+        ${st === 'demo' ? `<button type="button" data-install-item="app:${a.id}" class="px-3.5 py-1.5 rounded-xl text-[11px] font-black text-[#05060A] bg-gradient-to-r from-[#FDE047] to-[#FB7185]">${T('btn.installShort')}</button>` : ''}
       </div>
     </article>
   `;
@@ -339,10 +340,13 @@ function findItem(key) {
 
 function handlePrimaryAction(item) {
   if (!item) return;
-  if (item.type === 'game' && gameDemoStatus(item.id) === 'locked') {
+  if (gameDemoStatus(item.id) === 'locked') {
     if (detailDlg.open) detailDlg.close();
     triggerInstallFlow(item);
     return;
+  }
+  if (item.type === 'app' && window.DemoGate) {
+    window.DemoGate.consumeDemo(item.id);
   }
   location.href = itemUrl(item);
 }
@@ -368,31 +372,26 @@ function openDetail(item) {
   const dlgPrimary = $('dlgPrimary');
   const dlgInstall = $('dlgInstall');
 
-  if (item.type === 'game') {
-    const st = gameDemoStatus(item.id);
-    if (st === 'locked') {
-      demoNote.hidden = false;
-      demoNote.textContent = T('demo.endedDesc');
-      dlgPrimary.textContent = T('demo.btnInstallNow');
-      dlgPrimary.className = 'w-full min-h-[54px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#FDE047] to-[#FB7185]';
-      dlgInstall.hidden = true;
-    } else if (st === 'demo') {
-      demoNote.hidden = false;
-      demoNote.textContent = T('demo.oneTimeInfo');
-      dlgPrimary.textContent = T('btn.play') + ' (' + T('demo.badgeShort') + ')';
-      dlgPrimary.className = 'w-full min-h-[54px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#38BDF8] to-[#8CFF3B]';
-      dlgInstall.hidden = false;
-    } else {
-      demoNote.hidden = true;
-      dlgPrimary.textContent = T('btn.play');
-      dlgPrimary.className = 'w-full min-h-[54px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#38BDF8] to-[#8CFF3B]';
-      dlgInstall.hidden = true;
-    }
+  const st = gameDemoStatus(item.id);
+  const openWord = item.type === 'app' ? T('store.open') : T('btn.play');
+  const tryWord = item.type === 'app' ? T('store.tryDemo') : T('btn.play');
+  if (st === 'locked') {
+    demoNote.hidden = false;
+    demoNote.textContent = T('demo.endedDesc');
+    dlgPrimary.textContent = T('demo.btnInstallNow');
+    dlgPrimary.className = 'w-full min-h-[54px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#FDE047] to-[#FB7185]';
+    dlgInstall.hidden = true;
+  } else if (st === 'demo') {
+    demoNote.hidden = false;
+    demoNote.textContent = T('demo.oneTimeInfo');
+    dlgPrimary.textContent = tryWord + ' (' + T('demo.badgeShort') + ')';
+    dlgPrimary.className = 'w-full min-h-[54px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#38BDF8] to-[#8CFF3B]';
+    dlgInstall.hidden = false;
   } else {
     demoNote.hidden = true;
-    dlgPrimary.textContent = T('store.open');
+    dlgPrimary.textContent = openWord;
     dlgPrimary.className = 'w-full min-h-[54px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#38BDF8] to-[#8CFF3B]';
-    dlgInstall.hidden = !!(window.DemoGate && window.DemoGate.isGameInstalled(item.id));
+    dlgInstall.hidden = true;
   }
   detailDlg.showModal();
 }
@@ -728,13 +727,13 @@ I18N.onChange(() => {
 window.addEventListener('pageshow', () => {
   syncViewportH();
   if (window.DemoGate) {
-    Promise.all(['slice', 'pulse'].map((id) => window.DemoGate.syncDemoUsed(id))).then(renderStore);
+    Promise.all(['slice', 'pulse', 'acoustic-airgap-pwa'].map((id) => window.DemoGate.syncDemoUsed(id))).then(renderStore);
   }
   renderStore();
 });
 
 if (window.DemoGate) {
-  Promise.all(['slice', 'pulse'].map((id) => window.DemoGate.syncDemoUsed(id))).then((res) => {
+  Promise.all(['slice', 'pulse', 'acoustic-airgap-pwa'].map((id) => window.DemoGate.syncDemoUsed(id))).then((res) => {
     if (res.some(Boolean)) renderStore();
   });
   window.DemoGate.syncRelatedApps().then(renderStore);
