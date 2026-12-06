@@ -671,14 +671,13 @@ async function runInstall() {
 }
 function triggerInstallFlow(item) {
   if (item && item.id) {
-    const isExt = /^https?:\/\//i.test(item.url || '');
     if (window.InstallUI) {
       window.InstallUI.start({
-        appId: isExt ? item.id : 'store',
-        isExternal: isExt,
-        title: isExt ? item.title : 'Games',
+        appId: item.id,
+        skipDownloadParam: item.type === 'app',
+        title: item.title,
         targetUrl: itemUrl(item),
-        iconHtml: isExt ? item.icon : undefined,
+        iconHtml: item.icon,
         onInstalled: renderStore
       });
       return;

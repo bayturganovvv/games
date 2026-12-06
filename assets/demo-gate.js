@@ -6,22 +6,39 @@
 
   const COOKIE_PREFIX = 'ng_demo_v1_';
   const LS_PREFIX = 'ng_demo_used_';
-  const INST_PREFIX = 'ng_inst_v3_';
-  const STALE_PREFIXES = ['ng_installed_', 'ng_inst_v2_'];
+  const INST_PREFIX = 'ng_inst_v4_';
+  const STALE_PREFIXES = ['ng_installed_', 'ng_inst_v2_', 'ng_inst_v3_'];
   const DB_NAME = 'ng_store_meta';
   const STORE_NAME = 'flags';
   const PWA_SESS_KEY = 'ng_pwa_session';
 
-  // Clear stale v1/v2 install flags once per device migration (including IndexedDB)
+  // Clear ALL stale v1/v2/v3 install flags from localStorage, cookie & IndexedDB once
   try {
-    if (!localStorage.getItem('ng_migrated_v3')) {
+    if (!localStorage.getItem('ng_migrated_v4')) {
       ['store', 'slice', 'pulse', 'acoustic-airgap-pwa'].forEach((id) => {
         STALE_PREFIXES.forEach((pre) => {
           try { localStorage.removeItem(pre + id); } catch (e) {}
           try { document.cookie = pre + id + '=; path=/; max-age=0'; } catch (e) {}
         });
       });
-      localStorage.setItem('ng_migrated_v3', '1');
+      localStorage.setItem('ng_migrated_v4', '1');
+      if ('indexedDB' in window) {
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              if (db.objectStoreNames.contains(STORE_NAME)) {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const st = tx.objectStore(STORE_NAME);
+                ['store', 'slice', 'pulse', 'acoustic-airgap-pwa'].forEach((id) => {
+                  STALE_PREFIXES.forEach((pre) => { try { st.delete(pre + id); } catch (e) {} });
+                });
+              }
+            } catch (e) {}
+          };
+        } catch (e) {}
+      }
     }
   } catch (e) { /* ignore */ }
 
@@ -116,22 +133,8 @@
     idbSet(INST_PREFIX + id, '1');
   }
 
-  function isStoreInstalled() {
-    try {
-      if (sessionStorage.getItem(PWA_SESS_KEY + '_store') === '1') return true;
-      if (localStorage.getItem(INST_PREFIX + 'store') === '1') return true;
-    } catch (e) {}
-    if (getCookie(INST_PREFIX + 'store') === '1') return true;
-    if (!isInAppWebView()) {
-      if (window.navigator.standalone === true) return true;
-      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
-    }
-    return false;
-  }
-
   function isGameInstalled(appId) {
     const id = appId || currentAppId;
-    if (id !== 'acoustic-airgap-pwa' && isStoreInstalled()) return true;
     try {
       if (sessionStorage.getItem(PWA_SESS_KEY + '_' + id) === '1') return true;
       if (localStorage.getItem(INST_PREFIX + id) === '1') return true;
@@ -143,10 +146,11 @@
 
   const isStandalone = () => {
     try {
-      if (isStoreInstalled()) return true;
       if (sessionStorage.getItem(PWA_SESS_KEY + '_' + currentAppId) === '1') return true;
       if (window.navigator.standalone === true && !isInAppWebView()) return true;
-      if (!isInAppWebView() && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+      if (isGameInstalled(currentAppId) &&
+          !isInAppWebView() &&
+          window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
         return true;
       }
     } catch (e) { /* ignore */ }
