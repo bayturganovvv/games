@@ -1,5 +1,5 @@
 /* Neon Pulse — Mustaqil Oflayn Service Worker (Games o'chirilsa ham ishlaydi) */
-const CACHE = 'pulse-pwa-v1';
+const CACHE = 'pulse-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('pulse-pwa-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('pulse-pwa-') || k.startsWith('neon-pulse-')) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

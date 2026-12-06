@@ -22,10 +22,17 @@
     }
   });
 
+  function detectScopeFromUrl(urlStr) {
+    const p = String(urlStr || '/');
+    if (/\/neon-slice(?:\/|$)/.test(p)) return 'slice';
+    if (/\/neon-pulse(?:\/|$)/.test(p)) return 'pulse';
+    if (/\/acoustic-airgap-pwa(?:\/|$)/.test(p)) return 'acoustic-airgap-pwa';
+    const m = p.match(/\/games\/(slice|pulse)(?:\/|$)/);
+    return m ? m[1] : null;
+  }
+
   function detectCurrentScopeId() {
-    const p = location.pathname || '/';
-    const m = p.match(/\/games\/([^/]+)\//);
-    return m ? m[1] : 'store';
+    return detectScopeFromUrl(location.pathname || '/') || 'store';
   }
 
   const currentAppId = detectCurrentScopeId();
@@ -134,8 +141,8 @@
         if (Array.isArray(apps)) {
           apps.forEach((a) => {
             if (a && a.url) {
-              const m = a.url.match(/\/games\/([^/]+)\//);
-              if (m) markInstalled(m[1]);
+              const id = detectScopeFromUrl(a.url);
+              if (id) markInstalled(id);
             }
           });
         }

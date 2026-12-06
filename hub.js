@@ -234,24 +234,33 @@ function renderAppsTab() {
     return;
   }
 
-  wrap.innerHTML = filtered.map((a) => `
+  wrap.innerHTML = filtered.map((a) => {
+    const installed = window.DemoGate && window.DemoGate.isGameInstalled(a.id);
+    const badge = installed
+      ? `<span class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[10px] font-extrabold">${T('store.unlocked')}</span>`
+      : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-extrabold">PWA</span>`;
+    return `
     <article class="store-card rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer" style="--h:${a.hue || 160}" data-open-item="app:${a.id}">
-      <div class="w-16 h-16 rounded-2xl bg-[#07070D]/75 border border-white/10 grid place-items-center shrink-0">${a.icon || ''}</div>
+      <div class="w-16 h-16 rounded-2xl bg-[#07070D]/75 border border-white/10 grid place-items-center shrink-0 overflow-hidden">${a.icon || ''}</div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5 flex-wrap">
           <h3 class="text-base font-black leading-tight">${a.title}</h3>
           ${roomLiveBadgeHtml(a.id)}
         </div>
         <p class="text-xs text-[#8E92B8] mt-0.5 line-clamp-2">${T(a.descKey)}</p>
-        <div class="flex items-center gap-2 mt-1.5 text-[11px] font-bold text-slate-300">
+        <div class="flex items-center gap-2 mt-1.5 flex-wrap text-[11px] font-bold text-slate-300">
           <span>★ ${a.rating}</span>
           <span class="text-[#8E92B8]">• ${a.size}</span>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px]">PWA</span>
+          ${badge}
         </div>
       </div>
-      <button type="button" data-action-item="app:${a.id}" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-black bg-emerald-400/20 border border-emerald-400/50 text-emerald-200">${T('store.open')}</button>
+      <div class="flex flex-col gap-1.5 shrink-0">
+        <button type="button" data-snow-ledge data-action-item="app:${a.id}" class="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-400/20 border border-emerald-400/50 text-emerald-200">${T('store.open')}</button>
+        ${installed ? '' : `<button type="button" data-install-item="app:${a.id}" class="px-3.5 py-1.5 rounded-xl text-[11px] font-black text-[#05060A] bg-gradient-to-r from-[#FDE047] to-[#FB7185]">${T('btn.installShort')}</button>`}
+      </div>
     </article>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function escapeHtml(s) {
@@ -383,7 +392,7 @@ function openDetail(item) {
     demoNote.hidden = true;
     dlgPrimary.textContent = T('store.open');
     dlgPrimary.className = 'w-full min-h-[54px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#38BDF8] to-[#8CFF3B]';
-    dlgInstall.hidden = isStandalone();
+    dlgInstall.hidden = !!(window.DemoGate && window.DemoGate.isGameInstalled(item.id));
   }
   detailDlg.showModal();
 }
@@ -494,6 +503,8 @@ $('bookFontDown').onclick = () => { bookFontSize = clamp(bookFontSize - 2, 13, 2
 
 /* ---------- Delegated Clicks on Store Cards ---------- */
 $('storeScroll').addEventListener('click', (e) => {
+  const instBtn = e.target.closest('[data-install-item]');
+  if (instBtn) { e.stopPropagation(); triggerInstallFlow(findItem(instBtn.getAttribute('data-install-item'))); return; }
   const actBtn = e.target.closest('[data-action-item]');
   if (actBtn) { e.stopPropagation(); handlePrimaryAction(findItem(actBtn.getAttribute('data-action-item'))); return; }
   const readBtn = e.target.closest('[data-read-book]');
@@ -584,7 +595,7 @@ $('btnRefreshApp').addEventListener('click', async () => {
     }
     if ('caches' in window && navigator.onLine) {
       const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
+      await Promise.all(keys.filter((k) => k.startsWith('games-') || k === 'neon-store-v1').map((k) => caches.delete(k)));
     }
   } catch (e) { /* ignore */ }
   setTimeout(() => { location.reload(); }, 650);
@@ -662,7 +673,13 @@ async function runInstall() {
 function triggerInstallFlow(item) {
   if (item && item.id) {
     if (window.InstallUI) {
-      window.InstallUI.start({ appId: item.id, title: item.title, iconHtml: item.icon, onInstalled: renderStore });
+      window.InstallUI.start({
+        appId: item.id,
+        title: item.title,
+        targetUrl: itemUrl(item),
+        iconHtml: item.icon,
+        onInstalled: renderStore
+      });
       return;
     }
   }

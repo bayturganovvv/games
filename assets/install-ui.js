@@ -234,10 +234,19 @@
     yes.className = 'w-full min-h-[52px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#38BDF8] via-[#8CFF3B] to-[#FDE047] shadow-[0_0_24px_rgba(56,189,248,0.4)]';
     yes.textContent = T('install.confirmYes');
     yes.onclick = () => {
-      // If installing an individual game from the Store hub, go to that game's own PWA scope!
+      // If installing an individual game/app from the Store hub, go to its own PWA scope!
       const curScope = window.DemoGate ? window.DemoGate.currentAppId : 'store';
       if (appId !== 'store' && curScope === 'store') {
-        location.href = './games/' + appId + '/index.html?autoinstall=1';
+        const baseTarget = (opts && opts.targetUrl) ? opts.targetUrl : ('./games/' + appId + '/index.html');
+        const abs = new URL(baseTarget, location.href);
+        if (!abs.searchParams.has('autoinstall')) abs.searchParams.set('autoinstall', '1');
+        const inStandalone = window.DemoGate && window.DemoGate.isStandalone && window.DemoGate.isStandalone();
+        if (isAndroid() && (inStandalone || isInApp())) {
+          const stripped = abs.href.replace(/^https?:\/\//, '');
+          location.href = 'intent://' + stripped + '#Intent;scheme=https;package=com.android.chrome;end';
+        } else {
+          location.href = abs.href;
+        }
         return;
       }
       runDownloadAndPrompt(opts);

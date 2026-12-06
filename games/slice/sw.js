@@ -1,5 +1,5 @@
 /* Neon Slice 50/50 — Mustaqil Oflayn Service Worker (Games o'chirilsa ham ishlaydi) */
-const CACHE = 'slice-pwa-v1';
+const CACHE = 'slice-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

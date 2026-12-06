@@ -1,11 +1,11 @@
 {
-  "id": "/?app=games-store",
+  "id": "./",
   "name": "Games",
   "short_name": "Games",
   "description": "Qishki Yangi Yil neon o'yinlar va kitoblar do'koni.",
   "lang": "uz",
-  "start_url": "/?source=pwa",
-  "scope": "/",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#07070D",
@@ -15,11 +15,15 @@
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "https://games-btr.netlify.app/games/slice/manifest.json"
+      "url": "https://bayturganovvv.github.io/neon-slice/manifest.json"
     },
     {
       "platform": "webapp",
-      "url": "https://games-btr.netlify.app/games/pulse/manifest.json"
+      "url": "https://bayturganovvv.github.io/neon-pulse/manifest.json"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://bayturganovvv.github.io/acoustic-airgap-pwa/manifest.json"
     }
   ],
   "icons": [

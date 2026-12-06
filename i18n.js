@@ -81,6 +81,8 @@
       'store.appsSoonDesc': 'Tez orada foydali PWA ilovalar shu yerda paydo bo\'ladi.',
       'cat.precision': 'Aniq kesish',
       'cat.reflex': 'Reaksiya',
+      'cat.tools': 'Foydali vosita',
+      'a.airgap.desc': 'Ultrasonik FSK tovush orqali internetsiz ma\'lumot uzatish va qabul qilish ilovasi.',
 
       'hud.acc': 'Aniqlik',
       'hud.streak': 'Seriya',
@@ -287,6 +289,8 @@
       'k.close': 'Совсем немного не хватило',
       'k.fail': 'Разрез неточный',
       'g.slice.desc': 'Раздели фигуру ровно пополам. 49–51% это PERFECT.',
+      'cat.tools': 'Инструмент',
+      'a.airgap.desc': 'Передача и приём данных без интернета через ультразвуковой сигнал (FSK).',
 
       'g.pulse.desc': 'Один тап. Попадай в розовую зону и собирай комбо.',
       'np.tagline': 'Один тап. Один шанс. Чистый рефлекс.',
@@ -389,6 +393,8 @@
       'store.appsSoonDesc': 'Useful offline PWA apps will appear here soon.',
       'cat.precision': 'Precision',
       'cat.reflex': 'Reflex',
+      'cat.tools': 'Utility',
+      'a.airgap.desc': 'Offline data transmission and reception over ultrasonic FSK sound.',
 
       'hud.acc': 'Accuracy',
       'hud.streak': 'Streak',

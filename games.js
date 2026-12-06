@@ -7,6 +7,9 @@
    3) BOOKS: `pdfUrl` yoki `chapters` bilan kitob qo'shing.
    ====================================================================== */
 
+var IS_LOCAL_HOST = typeof location !== 'undefined' &&
+  (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+
 var HUB = {
   name: 'Games',
   tagline: 'Qishki Neon Play Market'
@@ -15,9 +18,11 @@ var HUB = {
 var GAMES = [
   {
     id: 'slice',
+    repo: 'neon-slice',
     type: 'game',
     featured: true,
     title: 'Neon Slice 50/50',
+    url: IS_LOCAL_HOST ? './games/slice/index.html' : 'https://bayturganovvv.github.io/neon-slice/',
     descKey: 'g.slice.desc',
     categoryKey: 'cat.precision',
     rating: '4.9',
@@ -30,9 +35,11 @@ var GAMES = [
   },
   {
     id: 'pulse',
+    repo: 'neon-pulse',
     type: 'game',
     featured: false,
     title: 'Neon Pulse',
+    url: IS_LOCAL_HOST ? './games/pulse/index.html' : 'https://bayturganovvv.github.io/neon-pulse/',
     descKey: 'g.pulse.desc',
     categoryKey: 'cat.reflex',
     rating: '4.8',
@@ -45,6 +52,21 @@ var GAMES = [
   }
 ];
 
-var APPS = [];
+var APPS = [
+  {
+    id: 'acoustic-airgap-pwa',
+    repo: 'acoustic-airgap-pwa',
+    type: 'app',
+    title: 'Acoustic Air-Gap',
+    url: 'https://bayturganovvv.github.io/acoustic-airgap-pwa/',
+    descKey: 'a.airgap.desc',
+    categoryKey: 'cat.tools',
+    rating: '4.9',
+    size: '64 KB',
+    hue: 198,
+    tags: ['FSK Audio', 'Offline', 'PWA'],
+    icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="14" fill="#0b1020" stroke="#38bdf8" stroke-width="2.5"/><path d="M22 39 A13 13 0 0 1 22 25 M28 44 A20 20 0 0 1 28 20 M36 20 A20 20 0 0 1 36 44 M42 25 A13 13 0 0 1 42 39" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="#34d399"/></svg>'
+  }
+];
 
 var BOOKS = [];
