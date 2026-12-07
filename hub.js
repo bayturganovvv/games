@@ -728,13 +728,13 @@ I18N.onChange(() => {
 window.addEventListener('pageshow', () => {
   syncViewportH();
   if (window.DemoGate) {
-    Promise.all(['slice', 'pulse', 'orbs', 'acoustic-airgap-pwa'].map((id) => window.DemoGate.syncDemoUsed(id))).then(renderStore);
+    Promise.all(['slice', 'pulse', 'orbs', 'tether', 'acoustic-airgap-pwa'].map((id) => window.DemoGate.syncDemoUsed(id))).then(renderStore);
   }
   renderStore();
 });
 
 if (window.DemoGate) {
-  Promise.all(['slice', 'pulse', 'orbs', 'acoustic-airgap-pwa'].map((id) => window.DemoGate.syncDemoUsed(id))).then((res) => {
+  Promise.all(['slice', 'pulse', 'orbs', 'tether', 'acoustic-airgap-pwa'].map((id) => window.DemoGate.syncDemoUsed(id))).then((res) => {
     if (res.some(Boolean)) renderStore();
   });
   window.DemoGate.syncRelatedApps().then(renderStore);

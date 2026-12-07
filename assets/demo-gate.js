@@ -58,8 +58,9 @@
     if (/\/neon-slice(?:\/|$)/.test(p)) return 'slice';
     if (/\/neon-pulse(?:\/|$)/.test(p)) return 'pulse';
     if (/\/neon-orbs(?:\/|$)/.test(p)) return 'orbs';
+    if (/\/neon-tether(?:\/|$)/.test(p)) return 'tether';
     if (/\/acoustic-airgap-pwa(?:\/|$)/.test(p)) return 'acoustic-airgap-pwa';
-    const m = p.match(/\/games\/(slice|pulse|orbs)(?:\/|$)/);
+    const m = p.match(/\/games\/(slice|pulse|orbs|tether)(?:\/|$)/);
     return m ? m[1] : null;
   }
 

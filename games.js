@@ -17,10 +17,27 @@ var HUB = {
 
 var GAMES = [
   {
+    id: 'tether',
+    repo: 'neon-tether',
+    type: 'game',
+    featured: true,
+    title: 'Neon Tether',
+    url: IS_LOCAL_HOST ? './games/tether/index.html' : 'https://bayturganovvv.github.io/neon-tether/',
+    descKey: 'g.tether.desc',
+    categoryKey: 'cat.swing',
+    rating: '4.9',
+    size: '45 KB',
+    hue: 192,
+    bestKey: 'nt_best',
+    tags: ['Swing', 'Physics', 'Daily'],
+    files: ['', 'index.html', 'manifest.webmanifest', 'sw.js'],
+    icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="14" fill="#07070D" stroke="rgba(25,242,255,.35)" stroke-width="2"/><line x1="22" y1="44" x2="45" y2="18" stroke="#FF2E93" stroke-width="4" stroke-linecap="round"/><line x1="22" y1="44" x2="45" y2="18" stroke="#19F2FF" stroke-width="1.6" stroke-linecap="round"/><circle cx="45" cy="18" r="7" fill="none" stroke="#8CFF3B" stroke-width="2.5"/><circle cx="45" cy="18" r="3.5" fill="#8CFF3B"/><circle cx="22" cy="44" r="9" fill="#19F2FF"/><circle cx="19" cy="41" r="3" fill="#fff"/></svg>'
+  },
+  {
     id: 'orbs',
     repo: 'neon-orbs',
     type: 'game',
-    featured: true,
+    featured: false,
     title: 'Neon Orbs',
     url: IS_LOCAL_HOST ? './games/orbs/index.html' : 'https://bayturganovvv.github.io/neon-orbs/',
     descKey: 'g.orbs.desc',

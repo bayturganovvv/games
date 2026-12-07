@@ -93,9 +93,11 @@
       'cat.precision': 'Aniq kesish',
       'cat.reflex': 'Reaksiya',
       'cat.puzzle': 'Boshqotirma',
+      'cat.swing': 'Fizika / Swing',
       'cat.tools': 'Foydali vosita',
       'a.airgap.desc': 'Ultrasonik FSK tovush orqali internetsiz ma\'lumot uzatish va qabul qilish ilovasi.',
       'g.orbs.desc': 'Bir xil sharlarni qo\'shib o\'stiring. Metroda ham, internetsiz ham.',
+      'g.tether.desc': 'Bitta bosish bilan neon arqon oting, tebranib uching va xavflardan qoching!',
 
       'hud.acc': 'Aniqlik',
       'hud.streak': 'Seriya',
@@ -314,7 +316,9 @@
       'k.fail': 'Разрез неточный',
       'g.slice.desc': 'Раздели фигуру ровно пополам. 49–51% это PERFECT.',
       'cat.puzzle': 'Головоломка',
+      'cat.swing': 'Физика / Свинг',
       'g.orbs.desc': 'Соединяй одинаковые шары и расти их. Работает даже без интернета.',
+      'g.tether.desc': 'Цепляйся неоновым тросом, раскачивайся и взлетай мимо лазеров!',
       'cat.tools': 'Инструмент',
       'a.airgap.desc': 'Передача и приём данных без интернета через ультразвуковой сигнал (FSK).',
 
@@ -431,9 +435,11 @@
       'cat.precision': 'Precision',
       'cat.reflex': 'Reflex',
       'cat.puzzle': 'Puzzle',
+      'cat.swing': 'Physics Swing',
       'cat.tools': 'Utility',
       'a.airgap.desc': 'Offline data transmission and reception over ultrasonic FSK sound.',
       'g.orbs.desc': 'Merge matching orbs into bigger ones. Works offline anywhere.',
+      'g.tether.desc': 'Hold to grapple anchors with a neon tether, release on the arc to boost!',
 
       'hud.acc': 'Accuracy',
       'hud.streak': 'Streak',
